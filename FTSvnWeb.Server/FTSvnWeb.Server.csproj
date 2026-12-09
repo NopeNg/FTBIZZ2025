@@ -1,0 +1,83 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+	<IsPackable>false</IsPackable>
+	<ServerGarbageCollection>true</ServerGarbageCollection>
+	<ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Base\CustomAuthenticationHandler.cs" />
+    <Compile Remove="Base\DataAdaptor.cs" />
+    <Compile Remove="Base\Scoped\GenericAdaptor.cs" />
+    <Compile Remove="Extensions\GroupContextExtensions.cs" />
+    <Compile Remove="Extensions\KendoQueryableExtensions.cs" />
+    <Compile Remove="Extensions\kendoQueryProviderExtensions.cs" />
+    <Compile Remove="Models\Account\TokenResponse.cs" />
+    <Compile Remove="Models\Response\ExResponse.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Component.razor" />
+    <Content Remove="Pages\SessionHandler.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="axRazor.UI.Blazor" Version="1.1.9-build.202607301709" />
+    <PackageReference Include="Mapster" Version="10.0.8" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.5" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.14">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Identity.Web.UI" Version="4.7.0" />
+    <PackageReference Include="Radzen.Blazor" Version="13.5.0" />
+
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="App_Data\lang\" />
+    <Folder Include="App_Data\page\" />
+    <Folder Include="Base\Setting\" />
+    <Folder Include="Data\" />
+    <Folder Include="Models\Utilities\" />
+    <Folder Include="Pages\Portal\Hrm\Attendance\" />
+    <Folder Include="Pages\Portal\Hrm\Certification\" />
+    <Folder Include="Pages\Portal\Hrm\DM\" />
+    <Folder Include="Pages\Portal\Hrm\Hr\" />
+    <Folder Include="Pages\Portal\Hrm\Contract\" />
+    <Folder Include="Pages\Portal\Hrm\JobRequest\" />
+    <Folder Include="Pages\Portal\Hrm\Training\" />
+    <Folder Include="Pages\Portal\Hrm\TimeKeeping\" />
+    <Folder Include="Pages\Portal\Hrm\Task\" />
+    <Folder Include="Pages\Portal\Hrm\Pr\" />
+    <Folder Include="Pages\Portal\Hrm\Ofm\" />
+    <Folder Include="Pages\Portal\Hrm\Recruitment\" />
+    <Folder Include="Pages\Portal\Hrm\Vehicle\" />
+    <Folder Include="Pages\Portal\Hrm\TravelBusiness\" />
+    <Folder Include="Pages\Portal\Hrm\TransfPosition\" />
+    <Folder Include="Pages\Portal\Hrm\PageApprove\" />
+    <Folder Include="Pages\Portal\Hrm\Overtime\" />
+    <Folder Include="Pages\Portal\Digital\" />
+    <Folder Include="Pages\Portal\Report\" />
+    <Folder Include="wwwroot\libs\grapesjs\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FTSvn.Bussiness\FTSvn.Bussiness.csproj" />
+    <ProjectReference Include="..\Main\Main.csproj" />
+    <ProjectReference Include="..\Share\Share.csproj" />
+  </ItemGroup>
+
+  <ProjectExtensions><VisualStudio><UserProperties properties_4launchsettings_1json__JsonSchema="https://www.schemastore.org/lintstagedrc.schema.json" /></VisualStudio></ProjectExtensions>
+
+</Project>

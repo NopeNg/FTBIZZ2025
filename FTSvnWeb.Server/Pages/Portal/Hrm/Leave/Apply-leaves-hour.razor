@@ -1,0 +1,18 @@
+﻿@page "/leave-by-hour-apply"
+@inherits FTSvnWeb.Server.Base.ObjectBaseComponent
+@attribute [Authorize]
+@using System.Security.Claims
+@using System.Text.Json.Serialization
+@using FTSvnWeb.Server.Base.Scoped
+@using FTSvnWeb.Server.Base.Singleton
+@using FTSvnWeb.Server.Pages.Portal.Dashboard
+@* @using static FTSvnWeb.Server.Base.Singleton.UserData
+@inject CustomAuthenticationStateProvider AuthProvider
+@inject Microsoft.JSInterop.IJSRuntime IJSRuntime
+@inject SessionService Session
+@inject TextKeyService tkey *@
+<PageTitle>@tkey!["tit", "title"]</PageTitle>
+
+<div>
+    leave-by-hour-apply
+</div>

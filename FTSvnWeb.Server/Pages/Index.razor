@@ -1,0 +1,80 @@
+﻿@page "/index"
+@inherits FTSvnWeb.Server.Base.ObjectBaseComponent
+@attribute [Authorize]
+@using System.Security.Claims
+@using System.Text.Json.Serialization
+@using FTSvnWeb.Server.Base.Scoped
+@using FTSvnWeb.Server.Base.Singleton
+@using FTSvnWeb.Server.Pages.Portal.Dashboard
+@using static FTSvnWeb.Server.Base.Singleton.UserData
+@* @inject CustomAuthenticationStateProvider AuthProvider
+@inject Microsoft.JSInterop.IJSRuntime IJSRuntime
+@inject SessionService Session *@
+@* @inject TextKeyService tkey *@
+@{
+    if (Session != null && !string.IsNullOrEmpty(Session.MENU_ID))
+    {
+        if (Session.MENU_ID == "MNU_EMP_DASHBOARD")
+        {
+            <EDashboard />
+        }
+        else if (page == "hrm-dashboard")
+        {
+            <SurveyPrompt Title="How is Blazor working for you?" />
+        }
+    }
+}
+
+@code {
+    private string page = "e-dashboard";
+    private bool isAccess = false;
+    private MenuAccess? menuAccess;
+    private class ResponseData
+    {
+        [JsonConstructor]
+        public ResponseData()
+        {
+            MENU_ID = string.Empty;
+        }
+
+        [JsonPropertyName("MENU_ID")]
+        public required string? MENU_ID { get; set; }
+    }
+
+    //protected override async Task OnInitializedAsync()
+    //{
+        // // Gọi phương thức để kiểm tra quyền truy cập với userId thực tế
+        // (isAccess, menuAccess) = await JsInteropStatic.Access(Session, page);
+
+        // // Nếu có quyền, gọi JavaScript interop để lưu session
+        // if (isAccess && menuAccess != null)
+        // {
+        //     Session.MENU_ID = menuAccess.MENU_ID;
+        //     tkey.GetSessionLang();
+        //     await IJSRuntime.InvokeVoidAsync("AppStorage.setSession", new ResponseData() { MENU_ID = menuAccess?.MENU_ID });
+        // }
+
+        // // Lấy trạng thái xác thực của người dùng
+        // var authState = await AuthProvider.GetAuthenticationStateAsync();
+        // var user = authState.User;
+        // // Kiểm tra xem người dùng đã được xác thực chưa
+        // if (user.Identity?.IsAuthenticated ?? false)
+        // {
+        //     // Lấy userId từ claims của người dùng
+        //     var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
+
+        //     if (userIdClaim != null)
+        //     {
+        //         // Gọi phương thức để kiểm tra quyền truy cập với userId thực tế
+        //         (isAccess, menuAccess) = await JsInteropStatic.Access(Session, page);
+
+        //         // Nếu có quyền, gọi JavaScript interop để lưu session
+        //         if (isAccess && menuAccess != null)
+        //         {
+        //             await IJSRuntime.InvokeVoidAsync("AppStorage.setSession", new ResponseData() { MENU_ID = menuAccess?.MENU_ID });
+        //         }
+        //     }
+        // }
+    //}
+}
+

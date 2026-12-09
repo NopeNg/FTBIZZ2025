@@ -1,0 +1,120 @@
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace FTSvn.Data.Entities.Hrm.Hr
+{
+    [Table("HR_EMPLOYEE_INFO")]
+    public class Hr_Employee_Info
+    {
+        [Key]
+        public string? EMPLOYEE_ID { get; set; }
+        public string? FIRST_NAME { get; set; }
+        public string? LAST_NAME { get; set; }
+        public string? EMPLOYEE_NAME { get; set; }
+        public string? SEX { get; set; }
+        public DateTime? DOB { get; set; }
+        public string? BIRTH_PLACE { get; set; }
+        public string? ORIGIN_PLACE { get; set; }
+        public string? ORIGIN_CITY { get; set; }
+        public string? IDENTITY_NO { get; set; }
+        public DateTime? IDENTITY_ISSUE_DATE { get; set; }
+        public string? IDENTITY_ISSUE_PLACE { get; set; }
+        public string? PASSPORT_NO { get; set; }
+        public DateTime? PASSPORT_ISSUE_DATE { get; set; }
+        public string? PASSPORT_ISSUE_PLACE { get; set; }
+        public DateTime? PASSPORT_EXPIRE_DATE { get; set; }
+        public string? SOCIAL_BOOK_NO { get; set; }
+        public DateTime? SOCIAL_BOOK_ISSUE_DATE { get; set; }
+        public string? SOCIAL_BOOK_ISSUE_PLACE { get; set; }
+        public string? BANK_ACCOUNT_NO { get; set; }
+        public string? BANK_NAME { get; set; }
+        public string? BANK_BRANCH { get; set; }
+        public string? MARITAL_STATUS_ID { get; set; }
+        public string? FAMILY_ORIGIN_ID { get; set; }
+        public string? EMPLOYEE_ORIGIN_ID { get; set; }
+        public string? ETHNICS_ID { get; set; }
+        public string? RELIGION_ID { get; set; }
+        public string? NATIONALITY_ID { get; set; }
+        public string? HOME_PHONE { get; set; }
+        public string? WORK_PHONE { get; set; }
+        public string? MOBILE_PHONE { get; set; }
+        public string? PERSONAL_EMAIL { get; set; }
+        public string? WORK_EMAIL { get; set; }
+        public string? YAHOO_ID { get; set; }
+        public string? SKYPE_ID { get; set; }
+        public string? PERSONAL_TAXCODE { get; set; }
+        public DateTime? PERSONAL_TAXCODE_DATE { get; set; }
+        public string? PERSONAL_TAXCODE_PLACE { get; set; }
+        public DateTime? WORK_DATE_START { get; set; }
+        public DateTime? DATE_COMPANY { get; set; }
+        public DateTime? DATE_GROUP_COMPANY { get; set; }
+        public string? ACCEPT_STATUS { get; set; }
+        public string? COMMENTS_ACCEPT { get; set; }
+        public string? EMPLOYEE_NAME_OTHER { get; set; }
+        public string? CANDIDATES_ID { get; set; }
+        public string? ORGANIZATION_ID { get; set; }
+        public DateTime? START_DATE_POSITION { get; set; }
+        public DateTime? START_DATE_STATUS { get; set; }
+        public DateTime? START_DATE_CONTRACT { get; set; }
+        public string? EMPLOYEE_STATUS_ID { get; set; }
+        public string? CONTRACT_TYPE_ID { get; set; }
+        public string? INFO_EXTRA_STRING_1 { get; set; }
+        public string? INFO_EXTRA_STRING_2 { get; set; }
+        public string? INFO_EXTRA_STRING_3 { get; set; }
+        public bool? ACTIVE { get; set; }
+        public string? REC_CHANNEL_ID { get; set; }
+        public string? REC_CHANNEL_DETAIL { get; set; }
+        public string? EMPLOYEE_INTRODUCED_ID { get; set; }
+        public string? IDENTITY_ISSUE_PLACE_EN { get; set; }
+        public string? IDENTITY_ISSUE_PLACE_OTHER { get; set; }
+        public string? PASSPORT_TYPE { get; set; }
+        public string? HI_BOOK_NO { get; set; }
+        public string? PROVINCE_ID { get; set; }
+        public string? HOSPITAL_ID { get; set; }
+        public DateTime? HI_START_DATE { get; set; }
+        public DateTime? HI_EXPIRE_DATE { get; set; }
+        public string? PASS_WORK_EMAIL { get; set; }
+        public string? WORD_PERMIT_NO { get; set; }
+        public DateTime? WORD_PERMIT_ISSUE_DATE { get; set; }
+        public string? WORD_PERMIT_ISSUE_PLACE { get; set; }
+        public DateTime? WORD_PERMIT_EXPIRE_DATE { get; set; }
+        public int? YEAR_BIRTH { get; set; }
+        public string? INFO_EXTRA_STRING_4 { get; set; }
+        public string? INFO_EXTRA_STRING_5 { get; set; }
+        public string? P_ADDRESS { get; set; }
+        public string? P_ADDRESS_EN { get; set; }
+        public string? P_COUNTRY_ID { get; set; }
+        public string? P_PROVINCE_ID { get; set; }
+        public string? P_DISTRICT_ID { get; set; }
+        public string? P_COMMUNES_ID { get; set; }
+        public string? P_HAMLET { get; set; }
+        public string? T_ADDRESS { get; set; }
+        public string? T_ADDRESS_EN { get; set; }
+        public string? T_COUNTRY_ID { get; set; }
+        public string? T_PROVINCE_ID { get; set; }
+        public string? T_DISTRICT_ID { get; set; }
+        public string? T_COMMUNES_ID { get; set; }
+        public string? T_HAMLET { get; set; }
+        public string? PROFILE_NO { get; set; }
+        public string? CABINET_ID { get; set; }
+        public string? PROFILE_STATUS { get; set; }
+        public string? PROFILE_COMMENTS { get; set; }
+        public string? PR_ORGANIZATION_ID_NOW { get; set; }
+        public DateTime? VISA_ISSUE_DATE { get; set; }
+        public DateTime? VISA_EXPIRE_DATE { get; set; }
+        public DateTime? WORK_PERMIT_DATE { get; set; }
+        public DateTime? TEMPORARY_RESIDENCE_CAR_EXPIRE_DATE { get; set; }
+        public string? INFO_EXTRA_STRING_6 { get; set; }
+        public string? INFO_EXTRA_STRING_7 { get; set; }
+        public string? INFO_EXTRA_STRING_8 { get; set; }
+        public string? INFO_EXTRA_STRING_9 { get; set; }
+        public decimal? EMPLOYEE_INTRODUCED_AMOUNT { get; set; }
+        public string? PR_DETAIL_CLASS_ID { get; set; }
+        public string? EMPLOYEE_CODE { get; set; }
+        public string? EMPLOYEE_CODE_1 { get; set; }
+        public string? EMPLOYEE_CODE_2 { get; set; }
+        public string? GROUP_EMPLOYEE_ID { get; set; }
+        public DateTime? DATE_MODIFIED { get; set; }
+        public string? LOCAL_NETWORK { get; set; }
+    }
+}

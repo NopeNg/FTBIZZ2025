@@ -1,0 +1,124 @@
+﻿@using FTSvnWeb.Server.Base.Hubs
+@using FTSvnWeb.Server.Base.Scoped
+@using FTSvnWeb.Server.Base.Singleton
+@using FTSvnWeb.Server.Pages.Auth
+@using Microsoft.AspNetCore.SignalR
+@* @inject PersistentComponentState state *@
+@inject NavigationManager Navigation
+@inject CustomAuthenticationStateProvider AuthProvider
+@inject SessionService Session
+@inject IHttpContextAccessor HttpContextAccessor
+@using Microsoft.JSInterop
+@using System.Text.Json.Serialization
+@* @using static FTSvnWeb.Server.Base.Singleton.UserData *@
+@inject Microsoft.JSInterop.IJSRuntime IJSRuntime
+@inject JsInteropBridge JsBridge
+@inject TextKeyService tkey
+@code{
+    private string editVersion = "20241129";
+    private string kendoVersion = "libs/kendo/v2023.2.606";
+}
+<HeadContent>
+    @if (Session != null && Session.FTSVNCUSTOMER == "PLC")
+    {
+        <style type="text/css">
+            .dark-menu .app-sidebar .side-menu .slide.is-expanded a.active.is-expanded {
+            background: transparent !important;
+            }
+
+            .dark-menu .app-sidebar .side-menu li.slide:not(.is-expanded) > .side-menu__item.active.is-expanded {
+            background: #36f !important;
+            }
+
+            .dark-menu .app-sidebar .side-menu .slide a.active {
+            background: #36f !important;
+            border-radius: 7px;
+            }
+        </style>
+    }
+    @if (_isReady)
+    {
+        <title tkey="tit">@tkey["tit", "title"]</title>
+        if (Session != null && (Session.lang == "VN" || Session.lang == string.Empty))
+        {
+            <script src="/@kendoVersion/js/cultures/kendo.culture.vi-VN.min.js?v=@editVersion"></script>
+            <script src="/@kendoVersion/js/messages/kendo.messages.vi-VN.min.js?v=@editVersion"></script>
+        }
+        else if (Session != null && Session.lang == "CN")
+        {
+            <script src="/@kendoVersion/js/cultures/kendo.culture.zh-CN.min.js?v=@editVersion"></script>
+            <script src="/@kendoVersion/js/messages/kendo.messages.zh-CN.min.js?v=@editVersion"></script>
+        }
+        else if (Session != null && Session.lang == "JP")
+        {
+            <script src="/@kendoVersion/js/cultures/kendo.culture.ja-JP.min.js?v=@editVersion"></script>
+            <script src="/@kendoVersion/js/messages/kendo.messages.ja-JP.min.js?v=@editVersion"></script>
+        }
+        else if (Session != null && Session.lang == "EN")
+        {
+            <script src="/@kendoVersion/js/cultures/kendo.culture.en-US.min.js?v=@editVersion"></script>
+            <script src="/@kendoVersion/js/messages/kendo.messages.en-US.min.js?v=@editVersion"></script>
+        }
+    }    
+</HeadContent>
+<CascadingAuthenticationState>
+    <CascadingValue Value="@AuthProvider">
+        <Router AppAssembly="typeof(App).Assembly">
+            <Found Context="routeData">
+                <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                    <NotAuthorized>
+                        <LayoutView Layout="@typeof(LoginLayout)">
+                            <RedirectToLogin />
+                        </LayoutView>
+                        @* <LayoutView>
+                            <!-- Use the custom layout for login -->
+                            <RedirectToLogin />
+                        </LayoutView> *@
+                    </NotAuthorized>
+                    <Authorizing>
+                        <p>Đang tải...</p>
+                    </Authorizing>
+                </AuthorizeRouteView>
+                <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+            </Found>
+            <NotFound>
+                <PageTitle>Not found</PageTitle>
+                <LayoutView Layout="@typeof(LoginLayout)">
+                    <p role="alert">Sorry, there's nothing at this address.</p>
+                </LayoutView>
+            </NotFound>
+        </Router>
+    </CascadingValue>
+    
+</CascadingAuthenticationState>
+
+    @code {
+    private bool _isInitialized = false;
+    private bool _isReady = false;
+    // private DotNetObjectReference<JsInteropBridge>? DotNetHelper;
+    public string MyCascadingSetting { get; set; } = "Cài đặt từ App.razor";
+    private class ResponseData
+    {
+        [JsonConstructor]
+        public ResponseData()
+        {
+            MENU_ID = string.Empty;
+        }
+
+        [JsonPropertyName("MENU_ID")]
+        public required string? MENU_ID { get; set; }
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        if (Navigation.Uri.Contains("/login", StringComparison.OrdinalIgnoreCase) || Navigation.Uri.TrimEnd('/') == Navigation.BaseUri.TrimEnd('/'))
+        {
+            return;
+        }
+        if (_isInitialized)
+        {
+            return;
+        }
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        _isInitialized = true;
+    }
+}

@@ -1,0 +1,1961 @@
+﻿@page "/apply-leaves"
+@inherits FTSvnWeb.Server.Base.ObjectBaseComponent
+@attribute [Authorize]
+@using System.Security.Claims
+@using System.Text.Json.Serialization
+@using Share.Hrm.Hr
+@using Share.Hrm.Leave
+@using Share.JobTran
+@using Share.JobTran.Dtos
+@using FTSvnWeb.Server.Base.Scoped
+@using FTSvnWeb.Server.Base.Singleton
+@using System.Dynamic
+@using System.Data
+@using FTSvnWeb.Server.Shared.Partial
+@using Main.Utilities
+@if(_isReady)
+{
+    <PageTitle>@tkey!["tit", "title"]</PageTitle>
+    <style>
+        .k-widget.k-datepicker.k-input {
+        padding: 0px;
+        }
+
+        .apexcharts-canvas {
+        height: 100px !important;
+        }
+
+        .form-label {
+        color: #263871;
+        }
+
+        .dark-menu .card .card-header .card-title:before {
+        background: #17263a;
+        }
+
+        .k-checkbox {
+        border-color: rgb(0 0 0 / 40%);
+        background-color: #ffffff;
+        }
+
+        .bold {
+        font-weight: 500;
+        }
+    </style>
+    <div class="page-header d-flex d-block" style="margin: 5px 5px 10px 5px; min-height: 40px;">
+        <div class="page-leftheader" style="margin:0;">
+            <h4 class="page-title fs-15">
+                <span tkey="pageTitle" class="text-muted">Đơn chế độ</span>
+            </h4>
+        </div>
+        <div class="page-rightheader ms-md-auto">
+            <div class="d-flex align-items-end flex-wrap my-auto end-content breadcrumb-end">
+                <!--
+                <a href="/Attendance" class="btn btn-light me-3"><i class="feather feather-map-pin"></i></a>
+                <a href="/apply-overtime" class="btn btn-primary me-3"><i class="feather feather-calendar"></i></a>
+                -->
+                <div class="d-lg-flex d-block mt-lg-0 mb-md-0">
+                    <div class="btn-list" style="margin:0!important;">
+                        @* @if (Session.USER_GROUP_ID == "ADMIN")
+                        {
+                            <button class="btn btn-dribbble" data-bs-toggle="tooltip" title="Setting" id="employee-dashboard-setting" style="margin-bottom:0;"><i class="feather-settings"></i></button>
+                        } *@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> @* FrozenColumns="2" là fix không cho scroll 2 cột đầu *@
+    <div class="container-fluid" style="padding:0;">
+        <div class="row">
+            <div class="col-xl-9 col-md-12 col-lg-12">
+                <div class="card" style="margin-bottom:10px;box-shadow:none;">
+                    <div class="card-body" id="summarybody" style="padding: 0; min-height: 64.11px;">
+                        <div id="datalist" style="max-width:100%; height: calc(100vh - 180px);">
+                            <AxGrid id="axGrid_leaveAbout" @ref="ref_grid" IsCheckbox="true" TItem="LeaveAboutModel" LoadData="LoadAbout" PageSize="50" Height="100%" GridName="HR_EMPLOYEE_LEAVE_ABOUT" GridSource=@GridSource TKeyAccessor="@GetTKeyAccessor"
+                                    WidthAxGridWindow="800" HeightAxGridWindow="600" IdField="PR_KEY" IdAccessor="@(item => item.PR_KEY)" @bind-Value="row" OnAddRow="OnGrid_AddRow" OnEditRow="OnGrid_EditRow">
+                                <AxGridToolbar>
+                                    <AxGridToolBarTemplate Type="button" Action="Add" Visible="true">
+                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-add"></span><span tkey="btnAdd">Tạo đơn</span>
+                                    </AxGridToolBarTemplate>
+                                    <AxGridToolBarTemplate Type="button" Action="Edit" Visible="true">
+                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-edit"></span><span tkey="btnEdit">Sửa đơn</span>
+                                    </AxGridToolBarTemplate>
+                                    <AxGridToolBarTemplate Type="button" Action="OpenSearch" Visible="true" @onclick="onOpen_dlSearch">
+                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-search"></span><span tkey="btnSearch">Tìm kiếm</span>
+                                    </AxGridToolBarTemplate>
+                                    <AxGridToolBarTemplate Type="template" Visible="true" style="float:right;">
+                                        <div class="dropdown d-inline">
+                                            <button class="dropdown-toggle no-arrow ax-toolbar-button ax-toolbar-more no-after" type="button" id="moreOptions" data-bs-toggle="dropdown" aria-expanded="false" style="border:none; background-color:transparent;">
+                                                <span class="ax-icon ax-icon-3dot" style="font-size: 15.6px;font-weight: bolder;">&#8942;</span>
+                                            </button>
+                                            <ul class="dropdown-menu shadow" aria-labelledby="moreOptions">
+                                                <li>
+                                                    <button class="dropdown-item">
+                                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-edit"></span> <span tkey="btnSystemVar">Biến hệ thống</span>
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button class="dropdown-item">
+                                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-search"></span> <span tkey="btnReasonLeave">Loại chế độ</span>
+                                                    </button>
+                                                </li>
+                                                @* Thêm các action khác ở đây *@
+                                            </ul>
+                                        </div>
+                                        @* <span class="toolbar-label"></span> *@
+                                    </AxGridToolBarTemplate>
+
+                                </AxGridToolbar>
+                                <AxGridWindowToolbar>
+                                    <AxButton>
+                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-save"></span><span tkey="btnSaveEdit">@tkey!["btnSaveEdit", "Cập nhật"]</span>
+                                    </AxButton>
+                                    <div class="ax-toolbar-template ax-toolbar-template-end">
+                                        <div class="dropdown d-inline">
+                                            <button class="dropdown-toggle no-arrow ax-toolbar-button ax-toolbar-more no-after" type="button" id="moreOptions" data-bs-toggle="dropdown" aria-expanded="false" style="border:none; background-color:transparent;">
+                                                <span class="ax-icon ax-icon-3dot" style="font-size: 15.6px;font-weight: bolder;">&#8942;</span>
+                                            </button>
+                                            <ul class="dropdown-menu shadow" aria-labelledby="moreOptions">
+                                                <li>
+                                                    <button class="dropdown-item">
+                                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-edit"></span> <span tkey="btnSystemVar">Biến hệ thống</span>
+                                                    </button>
+                                                </li>
+                                                <li>
+                                                    <button class="dropdown-item">
+                                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-search"></span> <span tkey="btnReasonLeave">Loại chế độ</span>
+                                                    </button>
+                                                </li>
+                                                @* Thêm các action khác ở đây *@
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </AxGridWindowToolbar>
+                                <AxGridWindowContent>
+                                    <EditForm EditContext="@((EditContext)_ctx!)" data-row-state="@model.row.State.GetHashCode()" data-model-row-state="@(((dynamic)_ctx!.Model).row.State.GetHashCode())">
+                                        <AxRowContainer Row="(RowContext<LeaveAboutModel>)model.row">
+                                            <div style="padding:15px;">
+                                                <div class="row">
+                                                    <div class="col-md-8 col-sm-12 col-xs-12">
+                                                        <div class="row">
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-xs-3 bold mb-5px" tkey="EMPLOYEE_NAME">Nhân viên</label>
+                                                                    <div class="col-lg-12 col-xs-12">
+                                                                        <AxTextBox @bind-value="row!.EMPLOYEE_NAME" placeholder="..." style="width:100%;"></AxTextBox>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label tkey="JOB_TRAN_STATUS_ID" class="col-md-12 col-12 col-xs-12 bold mb-5px" style="width:100%;">Trạng thái</label>
+                                                                    <div class="col-md-12 col-xs-12 col-12" style="text-align:center;">
+                                                                        <AxDropDownList @ref="ref_JTStatusID" AutoBind="false"
+                                                                                        Id="JOB_TRAN_STATUS_ID"
+                                                                                        OnRead="OnReadStatus"
+                                                                                        TValue="string" TItem="JobStatus"
+                                                                                        OptionLabel="@(new JobStatus { JOB_TRAN_STATUS_ID = "", JOB_TRAN_STATUS_NAME = "..." })"
+                                                                                        @bind-Value="row.JOB_TRAN_STATUS_ID"
+                                                                                        FieldText="@nameof(row.JOB_TRAN_STATUS_NAME)"
+                                                                                        FieldValue="@nameof(row.JOB_TRAN_STATUS_ID)" style="width:100%;">
+                                                                        </AxDropDownList>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="column mb-5px">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-xs-3 bold mb-5px" tkey="LEAVE_REASON_ID">Loại chế độ*</label>
+                                                                    <div class="col-lg-12 col-xs-12">
+                                                                        <AxDropDownList @ref="ref_LEAVE_REASON_ID" AutoBind="false" PageSize="10"
+                                                                                        Id="LEAVE_REASON_ID"
+                                                                                        OnRead="OnReadLeaveReason"
+                                                                                        TValue="string" TItem="Dm_Hr_Leave_ReasonModel"
+                                                                                        OptionLabel="@(new Dm_Hr_Leave_ReasonModel { LEAVE_REASON_ID = "", LEAVE_REASON_NAME = "..." })"
+                                                                                        @bind-Value="row.LEAVE_REASON_ID"
+                                                                                        FieldText="@nameof(row.LEAVE_REASON_NAME)"
+                                                                                        FieldValue="@nameof(row.LEAVE_REASON_ID)"
+                                                                                        OnChange="@OnLeaveReasonChanged"
+                                                                                        style="width:100%;">
+                                                                        </AxDropDownList>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="column mb-5px" data-bind="visible: visibleControl.IS_HOLIDAY">
+                                                                <div class="row">
+                                                                    <label tkey="IS_HOLIDAY" class="col-lg-12 col-6 bold mb-5px" style="width:100%;">Tính cả ngày lễ</label>
+                                                                    <div class="col-md-12 col-6 col-xs-6" style="text-align:center;">
+                                                                        @* <AxCheckBox Id="IS_HOLIDAY" Enabled=true @bind-Checked="row.IS_HOLIDAY ? true : false" OnChange="@OnHolidayChanged"></AxCheckBox> *@
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <label class="col-md-12 col-12 col-xs-12 mb-5px"></label>
+                                                            <div class="col-lg-12 col-12 mb-5px" data-bind="visible: visibleControl.EXCLUDE_WORKDAY_ID">
+                                                                <div class="row">
+                                                                    <label tkey="EXCLUDE_WORKDAY_ID" class="col-lg-12 col-12 bold mb-5px">Loại bỏ ngày</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxMultiSelect @ref="ref_EXCLUDE_WORKDAY_ID" AutoBind="false"
+                                                                                       Id="EXCLUDE_WORKDAY_ID"
+                                                                                       TItem="ExcludeWorkday"
+                                                                                       OnRead="OnReadExcludeWorkday"
+                                                                                       @bind-Value="row.EXCLUDE_WORKDAY_ID"
+                                                                                       FieldText="WORKDAY_NAME"
+                                                                                       FieldValue="WORKDAY_ID"
+                                                                                       Placeholder="..."
+                                                                                       Delay="400" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <div class="col-md-12 col-12 col-xs-12">
+                                                                        <label tkey="RQ_DAY_START" class="col-header bold" style="width:100%;">Đăng ký từ</label>
+                                                                    </div>
+                                                                    <div class="col-md-5 col-5 col-xs-5" style="padding-right:0;">
+                                                                        <div class="row">
+                                                                            <div class="col-lg-12 col-12">
+                                                                                <AxDropDownList Id="LOT1" @ref="ref_Lot1"
+                                                                                                OnRead="OnReadFrom"
+                                                                                                FieldValue="ID"
+                                                                                                FieldText="NAME"
+                                                                                                TValue="short" TItem="Dm_From"
+                                                                                                OptionLabel="@(new Dm_From { ID = null, NAME = "..." })"
+                                                                                                @bind-Value="row.LOT1"
+                                                                                                OnChange="@OnLOT1Changed"
+                                                                                                style="width:100%;">
+                                                                                </AxDropDownList>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-7 col-7 col-xs-7">
+                                                                        <div class="row">
+                                                                            <div class="col-lg-12 col-12">
+                                                                                <AxDateTime Id="RQ_DAY_START" Format="dd/MM/yyyy" @bind-Value="row.RQ_DAY_START" Type="date" Is12Hour="false" />
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <div class="col-md-12 col-12 col-xs-12">
+                                                                        <label tkey="RQ_END_START" class="col-header bold" style="width:100%;">Đăng ký đến</label>
+                                                                    </div>
+                                                                    <div class="col-md-5 col-5 col-xs-5" style="padding-right:0;">
+                                                                        <div class="row">
+                                                                            <div class="col-lg-12 col-12">
+                                                                                <AxDropDownList Id="LOT2" @ref="ref_Lot2"
+                                                                                                OnRead="OnReadTo" FieldValue="ID" FieldText="NAME"
+                                                                                                TValue="short" TItem="Dm_To"
+                                                                                                OptionLabel="@(new Dm_To { ID = null, NAME = "..." })"
+                                                                                                @bind-Value="row.LOT2"
+                                                                                                OnChange="@OnLOT2Changed"
+                                                                                                style="width:100%;"></AxDropDownList>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-7 col-7 col-xs-7">
+                                                                        <div class="row">
+                                                                            <div class="col-lg-12 col-12">
+                                                                                <AxDateTime Id="RQ_END_START" Format="dd/MM/yyyy" @bind-Value="row.RQ_END_START" Type="date" />
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <label class="col-md-12 col-12 col-xs-12 mb-5px">&nbsp;</label>
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label tkey="ACP_NUM_DAY" class="col-lg-12 col-12 bold mb-5px">Tổng ngày</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxNumber Id="ACP_NUM_DAY" @bind-Value="row.ACP_NUM_DAY" style="width:100%;" Min="0" Step="0.5" Format="n1" Enabled="true"></AxNumber>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label tkey="LEAVE_HOUR" class="col-lg-12 col-12 bold mb-5px">Số giờ đk</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxNumber Id="LEAVE_HOUR" @bind-Value="row.LEAVE_HOUR" style="width:100%;" Min="0" Step="0.5" Format="n1" Enabled="false"></AxNumber>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12 col-12 col-xs-12">
+                                                                <label tkey="lbl_leaveinfo1" class="col-header bold" style="width:100%;" data-bind="visible: visibleControl.leaveinfo1">Thông tin thêm 1</label>
+                                                            </div>
+                                                            <div class="column mb-5px" data-bind="visible: visibleControl.LEAVE_DATE_1">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-xs-3 bold mb-5px" tkey="LEAVE_DATE_1">Leave date 1</label>
+                                                                    <div class="col-lg-12 col-xs-12">
+                                                                        <AxDateTime Id="LEAVE_DATE_1" Format="dd/MM/yyyy" @bind-Value="row.LEAVE_DATE_1" Type="date" style="width: 100%" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="column mb-5px" data-bind="visible: visibleControl.LEAVE_NUM_1">
+                                                                <div class="row">
+                                                                    <label tkey="LEAVE_NUM_1" class="col-lg-12 col-12 bold mb-5px">Leave num 1</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxNumber Id="LEAVE_NUM_1" @bind-Value="row.LEAVE_NUM_1" style="width:100%;" Min="0" Step="0.5" Format="n1" Enabled="true"></AxNumber>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12 col-12 mb-5px" data-bind="visible: visibleControl.LEAVE_EXTRA_1">
+                                                                <div class="row">
+                                                                    <label tkey="LEAVE_EXTRA_1" class="col-lg-12 col-12 bold mb-5px">Leave extra 1</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxTextarea Id="LEAVE_EXTRA_1" @bind-Value="row.LEAVE_EXTRA_1" style="width:100%;" Enabled="true"></AxTextarea>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12 col-12 col-xs-12">
+                                                                <label tkey="lbl_leaveinfo2" class="col-header bold" style="width:100%;" data-bind="visible: visibleControl.leaveinfo2">Thông tin thêm 2</label>
+                                                            </div>
+                                                            <div class="column mb-5px" data-bind="visible: visibleControl.LEAVE_DATE_2">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-xs-3 bold mb-5px" tkey="LEAVE_DATE_2">Leave date 2</label>
+                                                                    <div class="col-lg-12 col-xs-12">
+                                                                        <AxDateTime Id="LEAVE_DATE_2" Format="dd/MM/yyyy" @bind-Value="row.LEAVE_DATE_2" Type="date" style="width: 100%" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="column mb-5px" data-bind="visible: visibleControl.LEAVE_NUM_2">
+                                                                <div class="row">
+                                                                    <label tkey="LEAVE_NUM_2" class="col-lg-12 col-12 bold mb-5px">Leave num 2</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxNumber Id="LEAVE_NUM_2" @bind-Value="row.LEAVE_NUM_2" style="width:100%;" Min="0" Step="0.5" Format="n1" Enabled="true"></AxNumber>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12 col-12 mb-5px" data-bind="visible: visibleControl.LEAVE_EXTRA_2">
+                                                                <div class="row">
+                                                                    <label tkey="LEAVE_EXTRA_2" class="col-lg-12 col-12 bold mb-5px">Leave extra 2</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxTextarea Id="LEAVE_EXTRA_2" @bind-Value="row.LEAVE_EXTRA_2" style="width:100%;" Enabled="true"></AxTextarea>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12 col-12 col-xs-12">
+                                                                <label tkey="lbl_leaveinfo3" class="col-header bold" style="width:100%;" data-bind="visible: visibleControl.leaveinfo3">Thông tin thêm 3</label>
+                                                            </div>
+                                                            <div class="column mb-5px" data-bind="visible: visibleControl.LEAVE_DATE_3">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-xs-3 bold mb-5px" tkey="LEAVE_DATE_3">Leave date 3</label>
+                                                                    <div class="col-lg-12 col-xs-12">
+                                                                        <AxDateTime Id="LEAVE_DATE_3" Format="dd/MM/yyyy" @bind-Value="row.LEAVE_DATE_3" Type="date" style="width: 100%" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="column mb-5px" data-bind="visible: visibleControl.LEAVE_NUM_3">
+                                                                <div class="row">
+                                                                    <label tkey="LEAVE_NUM_3" class="col-lg-12 col-12 bold mb-5px">Leave num 3</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxNumber Id="LEAVE_NUM_3" @bind-Value="row.LEAVE_NUM_3" style="width:100%;" Min="0" Step="0.5" Format="n1" Enabled="true"></AxNumber>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12 col-12 mb-5px" data-bind="visible: visibleControl.LEAVE_EXTRA_3">
+                                                                <div class="row">
+                                                                    <label tkey="LEAVE_EXTRA_3" class="col-lg-12 col-12 bold mb-5px">Leave extra 3</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxTextarea Id="LEAVE_EXTRA_3" @bind-Value="row.LEAVE_EXTRA_3" style="width:100%;" Enabled="true"></AxTextarea>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12 col-12 mb-5px" data-bind="visible: visibleControl.SUB_EMPLOYEE_ID">
+                                                                <div class="row">
+                                                                    <label tkey="SUB_EMPLOYEE_ID" class="col-lg-12 col-12 bold mb-5px">Người hỗ trợ</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxMultiSelect Id="SUB_EMPLOYEE_ID" PageSize="100"
+                                                                                       TItem="EmployeeSub" AutoBind="false" OpenWindow="true" GroupSort="INDEX_VIEW_RPT ASC"
+                                                                                       Group="@(new axRazor.Shared.AxMultiSelectGroup(){ Id = "PR_ORGANIZATION_ID", Name = "PR_ORGANIZATION_NAME" })"
+                                                                                       OnRead="OnReadEmployeeSub"
+                                                                                       @bind-Value="row.SUB_EMPLOYEE_ID"
+                                                                                       FieldValue="EMPLOYEE_ID"
+                                                                                       FieldText="EMPLOYEE_NAME"
+                                                                                       Placeholder="..."
+                                                                                       Delay="400" style="height:60px;">
+                                                                            <AxMultiSelectWindowFooter></AxMultiSelectWindowFooter>
+                                                                        </AxMultiSelect>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="column mb-5px" data-bind="visible: visibleControl.STEP_EMPLOYEE_NAME">
+                                                                <div class="row">
+                                                                    <label class="col-md-12 col-12 col-xs-12" tkey="lbl_STEP_EMPLOYEE_NAME" style="margin: 0;font-weight: bold;">Cán bộ vừa duyệt</label>
+                                                                    <div class="col-md-12 col-12 col-xs-12">
+                                                                        <AxTextBox Id="STEP_EMPLOYEE_NAME" Enabled="false" @bind-value="row.STEP_EMPLOYEE_NAME" placeholder="..." style="width:100%;"></AxTextBox>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="column mb-5px" data-bind="visible: visibleControl.NEXT_EMPLOYEE_ID">
+                                                                <div class="row">
+                                                                    <label class="col-md-12 col-12 col-xs-12" tkey="lbl_NEXT_EMPLOYEE_ID" style="margin: 0;font-weight: bold;">Cán bộ duyệt kế tiếp</label>
+                                                                    <div class="col-md-12 col-12 col-xs-12">
+                                                                        <AxDropDownList Id="NEXT_EMPLOYEE_ID" @ref="ref_NEXT_EMPLOYEE_ID" AutoBind=false
+                                                                                        PageSize=20
+                                                                                        OnRead="OnReadNextEmployee"
+                                                                                        OptionLabel="@(new NextStepDto { EMPLOYEE_ID = "", EMPLOYEE_NAME = "..." })"
+                                                                                        @bind-Value="row.NEXT_EMPLOYEE_ID"
+                                                                                        FieldValue="EMPLOYEE_ID"
+                                                                                        FieldText="EMPLOYEE_NAME"
+                                                                                        style="width:100%;">
+                                                                        </AxDropDownList>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-12 col-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label tkey="COMMENTS" class="col-lg-12 col-12 bold mb-5px">Chi tiết</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxTextarea Id="COMMENTS" @bind-Value="row.COMMENTS" style="width:100%;" Enabled="true"></AxTextarea>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <span tkey="txt_history" class="col-header" style="width:100%;padding:0;">Quy trình duyệt</span>
+                                                        <div id="process" style="max-height:300px;overflow:auto;padding: 0;"></div>
+                                                    </div>
+                                                </div>
+                                                @* <button @onclick="OpenWindow2">Mở popup 2</button>*@
+                                            </div>
+                                        </AxRowContainer>
+                                    </EditForm>
+                                </AxGridWindowContent>
+                            </AxGrid>
+                            <AxWindow Width="400" Height="300" @ref="popup2Ref">
+                                <AxWindowContent>
+                                    <CascadingValue Value="this">
+                                        <ServerFilter @ref="ref_filter" Id="filter" Value="filter" OnSearch="OnSearchClick">
+                                            <div class="row form-group mb-5px">
+                                                <label class="col-lg-4 col-xs-12 col-12" tkey="STATUS">@tkey!["STATUS", "Trạng thái"]</label>
+                                                <div class="col-lg-8 col-xs-12 col-12">
+                                                    @* Bind vào trường STATUS động thông qua Indexer *@
+                                                    <AxTextBox @bind-Value:get='(string)filter["STATUS"]!'
+                                                               @bind-Value:set='(val) => filter["STATUS"] = val'
+                                                               style="width:100%;" />
+                                                </div>
+                                            </div>
+                                        </ServerFilter>
+                                    </CascadingValue>
+                                </AxWindowContent>
+                            </AxWindow>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-12 col-lg-12">
+                <div class="card" style="margin-bottom: 10px;box-shadow: none;">
+                    <div id="overviewheader" class="card-header  border-0">
+                        <h4 class="card-title" tkey="lbl_leave_overview">Leaves Overview</h4>
+                    </div>
+                    <div id="overviewbody" class="card-body" style="padding:0; min-height:10px;">
+                        <div id="chart_title"
+                        style="width: 130px; text-align: center; font-size: 18px; font-weight: 500; font-family: Helvetica, Arial, sans-serif; z-index: 100; position: absolute; left: 27%; top: 140px;">
+                            <p>&nbsp;</p>
+                            <p style="margin:0;">&nbsp;</p>
+                        </div>
+                        <div id="chart_apply"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="FrmFtp"></div>
+            <div id="txt_PhepNam" style="display:none;"></div>
+            <div id="txt_Phepbu" style="display:none;"></div>
+            <div style="display:none;">
+                <label id="msg_nhapchitiet" tkey="msg_nhapchitiet">Yêu cầu nhập nội dung, chi tiết đơn.</label>
+            </div>
+        </div>
+        <div class="row">
+
+        </div>
+    </div>
+    <div id="dl_SelectWithdraw"></div>
+    <AxWindow Width="400" Height="500" @ref="ref_dialogDefault">
+        <AxWindowContent>
+            <div style="padding:15px;">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col-md-12 col-12 col-xs-12">
+                                <AxCheckBox Id="is_employeeSubPrORG" Enabled=true TValue="bool" @bind-Checked="is_employeeSubPrORG"></AxCheckBox>
+                                <label tkey="lbl_is_employeeSubPrORG" style="line-height: 20px;">Chỉ chọn nhân viên theo phòng ban</label>
+                            </div>
+                        </div>
+                        <div class="row" style="margin-bottom: 10px;">
+                            <label tkey="VISIBLE_CONTROL" class="col-md-12 col-12 col-xs-12">Hiện control</label>
+                            <div class="col-md-12 col-12 col-xs-12">
+                                <AxMultiSelect Id="visibleControl" AutoBind="false" OnRead="OnReadItemVisible" @bind-Value="visibleControl" FieldValue="Id" FieldText="Name" Placeholder="..." Delay="400" style="height:80px;" />
+                            </div>
+                        </div>
+                        <div class="row" style="margin-bottom: 10px;">
+                            <label tkey="" class="col-md-12 col-12 col-xs-12">Hiện cột phép năm</label>
+                            <div class="col-md-12 col-12 col-xs-12">
+                                @* <input data-bind="value: CONFIG_COLUMN_SAB" style="max-height: 120px; overflow: auto;" /> *@
+                                <AxMultiSelect Id="columnSAB" AutoBind="false" OnRead="OnReadColumnSAB" @bind-Value="columnSAB" FieldValue="Id" FieldText="Name" Placeholder="..." Delay="400" style="height:80px;" />
+                            </div>
+                        </div>
+                        <div class="row" style="margin-bottom: 10px;">
+                            <label tkey="lbl_NUM_DAYOFF_COL" class="col-md-12 col-12 col-xs-12">Cột tổng số ngày nghỉ bù</label>
+                            <div class="col-md-12 col-12 col-xs-12">
+                                <AxTextBox Id="numDayOff" @bind-Value="numDayOff"></AxTextBox>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label tkey="lbl_NUM_DAYOFF_REMAIN_COL" class="col-md-12 col-12 col-xs-12">Cột số ngày đã nghỉ bù</label>
+                            <div class="col-md-12 col-12 col-xs-12">
+                                <AxTextBox Id="numDayOffRemain" @bind-Value="numDayOffRemain"></AxTextBox>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top:15px;">
+                    <div class="col-md-12">
+                            @* <button id="btnChoose" tkey="btn_Choose" data-role="button" class="k-button button-search pull-right m-t-15">Chọn</button> *@
+                        <AxButton style="float:right" OnClick="OnClickSetDefault">@tkey!["btnSetDefault", "Lưu cấu hình"]</AxButton>
+                    </div>
+                </div>
+            </div>
+        </AxWindowContent>
+    </AxWindow>
+    @* <div id="dl_default" style="display: none;">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-1 col-1 col-xs-1">
+                        <input id="is_employeeSubPrORG" type="checkbox" data-bind="checked: is_employeeSubPrORG" />
+                    </div>
+                    <label tkey="lbl_is_employeeSubPrORG" class="col-md-11 col-11 col-xs-11" style="line-height: 20px;">Chỉ chọn nhân viên theo phòng ban</label>
+                </div>
+                <div class="row" style="margin-bottom: 10px;">
+                    <label tkey="VISIBLE_CONTROL" class="col-md-12 col-12 col-xs-12">Hiện control</label>
+                    <div class="col-md-12 col-12 col-xs-12">
+                        <input id="VISIBLE_CONTROL" style="max-height: 120px; overflow: auto;" />
+                    </div>
+                </div>
+                <div class="row" style="margin-bottom: 10px;">
+                    <label tkey="" class="col-md-12 col-12 col-xs-12">Hiện cột phép năm</label>
+                    <div class="col-md-12 col-12 col-xs-12">
+                        <input id="CONFIG_COLUMN_SAB" data-bind="value: CONFIG_COLUMN_SAB" style="max-height: 120px; overflow: auto;" />
+                    </div>
+                </div>
+                <div class="row" style="margin-bottom: 10px;">
+                    <label tkey="lbl_NUM_DAYOFF_COL" class="col-md-3 col-xs-12">Cột tổng số ngày nghỉ bù</label>
+                    <div class="col-md-9 col-xs-12">
+                        <input id="NUM_DAYOFF" data-auto-bind="false"
+                        data-bind="value: NUM_DAYOFF" />
+                    </div>
+                </div>
+                <div class="row">
+                    <label tkey="lbl_NUM_DAYOFF_REMAIN_COL" class="col-md-3 col-xs-12">Cột số ngày đã nghỉ bù</label>
+                    <div class="col-md-9 col-xs-12">
+                        <input id="NUM_DAYOFF_REMAIN" data-auto-bind="false"
+                        data-bind="value: NUM_DAYOFF_REMAIN" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group col-b ov-a">
+                    <button id="btnChoose" tkey="btn_Choose" data-role="button" class="k-button button-search pull-right m-t-15">Chọn</button>
+                </div>
+            </div>
+        </div>
+    </div> *@
+    <label id="MSG_NUM_DAY_REGISTED_IS_GREATER_THAN_REST" tkey="MSG_NUM_DAY_REGISTED_IS_GREATER_THAN_REST" class="d-none" style="display:none;">Số ngày đăng ký chế độ vượt quá số phép còn lại</label>
+    <label id="MSG_YOU_REGISTER_LATER_THAN_SPECIFIED" tkey="MSG_YOU_REGISTER_LATER_THAN_SPECIFIED" class="d-none" style="display:none;">Ngày đăng ký Vượt quá thời gian quy định</label>
+    <label id="MSG_REDUPLICATE_WITH_ADD" tkey="MSG_REDUPLICATE_WITH_ADD" class="d-none" style="display:none;">Đơn thêm mới trùng khoảng thời gian</label>
+    <label id="MSG_REDUPLICATE_WITH_MODIFIED" tkey="MSG_REDUPLICATE_WITH_MODIFIED" class="d-none" style="display:none;">Đơn sửa trùng khoảng thời gian</label>
+    <span id="MSG_NEXT_EMPLOYEE_ID_NULL" tkey="MSG_NEXT_EMPLOYEE_ID_NULL" class="d-none" style="display:none;">Đơn không có người duyệt</span>
+    <span id="MSG_LEAVE_ABOUT_DAY_REG" tkey="MSG_LEAVE_ABOUT_DAY_REG" class="d-none" style="display:none;">@textdayReg</span>
+    <script type="text/javascript">
+        const systemVar = global[sessionStorage.MENU_ID].systemVar;
+        const configVar = global[sessionStorage.MENU_ID].configVar;
+        const JobTranDefault = systemVar.JOB_TRAN_ID;
+        const isApprovedWithdraw = systemVar.isApprovedWithdraw;
+        const DAY_START_PERIOD_PR = systemVar.DAY_START_PERIOD_PR;
+        const NUM_DAY_AUTO_APPROVED_LEAVE = systemVar.NUM_DAY_AUTO_APPROVED_LEAVE;
+        var model = kendo.observable({
+        row: null,
+        rowTransfer: {},
+        ds: null,
+        StartDate: new Date(),
+        EndDate: new Date(),
+        month: new Date(),
+        month1: new Date(),
+        STATUS: "",
+        year: new Date(),
+        period: PeriodMonth(new Date(), DAY_START_PERIOD_PR) + 9,
+        fromDate: new Date(),
+        thruDate: new Date(),
+        first_date: new Date(new Date().getFullYear(), 0, 1),
+        end_date: new Date(new Date().getFullYear(), 11, 1),
+        is_employeeSubPrORG: false,
+        visibleControl: {
+        IS_HOLIDAY: false,
+        EXCLUDE_WORKDAY_ID: false,
+        SUB_EMPLOYEE_ID: false,
+        EMPLOYEE_ID_CHECK: false,
+        EMPLOYEE_ID_APPROVED: false,
+        NEXT_EMPLOYEE_ID: false,
+        leaveinfo1: false,
+        LEAVE_DATE_1: false,
+        LEAVE_NUM_1: false,
+        LEAVE_EXTRA_1: false,
+        leaveinfo2: false,
+        LEAVE_DATE_2: false,
+        LEAVE_NUM_2: false,
+        LEAVE_EXTRA_2: false,
+        leaveinfo3: false,
+        LEAVE_DATE_3: false,
+        LEAVE_NUM_3: false,
+        LEAVE_EXTRA_3: false,
+        },
+        is_employeeSubPrORG: configVar.is_employeeSubPrORG,
+        NUM_DAYOFF: configVar.NUM_DAYOFF,
+        NUM_DAYOFF_REMAIN: configVar.NUM_DAYOFF_REMAIN,
+        CONFIG_COLUMN_SAB: configVar.CONFIG_COLUMN_SAB || [],
+        VISIBLE_CONTROL: JSON.parse(configVar.VISIBLE_CONTROL) || ["IS_HOLIDAY", "EXCLUDE_WORKDAY_ID", "SUB_EMPLOYEE_ID", "EMPLOYEE_ID_CHECK", "EMPLOYEE_ID_APPROVED"],
+        DM_VISIBLE_CONTROL: ["IS_HOLIDAY", "EXCLUDE_WORKDAY_ID", "SUB_EMPLOYEE_ID", "EMPLOYEE_ID_CHECK", "EMPLOYEE_ID_APPROVED", "NEXT_EMPLOYEE_ID", "leaveinfo1", "LEAVE_DATE_1", "LEAVE_NUM_1", "LEAVE_EXTRA_1", "leaveinfo2", "LEAVE_DATE_2", "LEAVE_NUM_2", "LEAVE_EXTRA_2", "leaveinfo3", "LEAVE_DATE_3", "LEAVE_NUM_3","LEAVE_EXTRA_3"],
+        });
+        kendo.bind(document.body, model);
+        var $_ = new Base();
+        var config_dashboard = null;
+        $(document).ready(function () {
+
+        // $_.type = "popup";
+        // $_.Controller = "Hr_Leave";
+        // $_.ComponentName = "Apply_leaves_day";
+        // $_.IdField = "PR_KEY";
+        // $_.TableName = "HR_EMPLOYEE_LEAVE_ABOUT";
+        // $_.Type_Plan = "0";
+        // $_.popup.width = 900;
+        // $_.popup.cancelAdd = true;
+        // $_.Toolbar.Period = true;
+        // $_.Toolbar.Search.hidden = false;
+        // $_.Toolbar.Refresh.hidden = true;
+        // $_.Toolbar.Add.hidden = false;
+        // $_.Toolbar.Edit.hidden = false;
+        // $_.Toolbar.Delete.hidden = true;
+        // $_.Toolbar.Update.hidden = true;
+        // $_.GetManagerStep.isLoadEdit = true;
+        // $_.ToolbarEdit.Print.hidden = false;
+        // $_.ToolbarEdit.Print.isdefault = true;
+        // $_.Period = { toggle: true, Start: DAY_START_PERIOD_PR };
+        // if (sessionStorage.USER_GROUP_ID === "ADMIN") {
+        //     $_.Toolbar.Systemvar.hidden = false;
+        //     $_.Toolbar.Systemvar.click = function () {
+        //         if (sessionStorage.USER_GROUP_ID !== "ADMIN") {
+        //             return alert("Need Administrators!");
+        //         }
+        //         window.open(`/bien-he-thong?id=${encodeURIComponent("HR_EMPLOYEE_LEAVE_STATUS,DAY_START_PERIOD_PR,HR_IS_LEAVE_REASON_SABBATICAL,IS_AUTO_APPROVED_LEAVE,NUM_DAY_AUTO_APPROVED_LEAVE,NUM_DAY_LEAVE,NUM_DAY_LEAVE_ADAY,LEAVE_ABOUT_DAY_REG,LEAVE_ABOUT_LATE_REG_MONTH,LEAVE_ABOUT_HRM_WORKDAY,IS_SABBATICAL_NEW,IS_USE_SEND_MAIL_SKIP_LOGIN,LEAVE_JSON_TIME_MODE")}`);
+        //     };
+        // }
+        // $_.Search.Add = function () {
+        //     return `<div class="row form-group mb-5px">
+        //                 <label tkey="STATUS" class="col-lg-4">Trạng thái</label>
+        //                 <div class="col-lg-8 col-xs-12">
+        //                     <input id="STATUS" style="width:100%;" data-bind="value: STATUS" />
+        //                 </div>
+        //             </div>`;
+        // };
+        // $_.Page.AddToolbar = function (Item) {
+        //     let that = this;
+        //     Item.push({
+        //         type: "button",
+        //         id: ("btnLeaveReasonSetup" + this._.index),
+        //         text: lbl_btnLRSetup.innerText,
+        //         attributes: { "class": "buttonToolbar", "style": "width:auto;" },
+        //         icon: "k-i-window",
+        //         overflow: "always",
+        //         click: function (e) {
+        //             try {
+        //                 if (sessionStorage.USER_GROUP_ID !== "ADMIN" && sessionStorage.LIST_USER_GROUP.indexOf(":ADMIN:") === -1) {
+        //                     return that._.ui.Notification.warning($("#MSG_PERMISSION_ADMIN").text());
+        //                 }
+        //                 window.location.href = "/leave-reason-setup";
+        //             } catch (xhr) {
+        //                 that._.ui.Notification.error(xhr.status);
+        //             }
+
+        //             //if (!that._.ui.dl_LRSetup) {
+        //             //    if ($("#dl_LRSetup" + that._.index).length === 0) {
+        //             //        $(`#${that._.pageid}`).append(`<div id="dl_LRSetup${that._.index}" style="display:none;padding: 0 0;"></div>`);
+        //             //    }
+        //             //    that._.ui.dl_LRSetup = $("#dl_LRSetup" + that._.index).kendoWindow({
+        //             //        actions: ["Close"],
+        //             //        width: "850px",
+        //             //        height: GetHeightBody() - 200,
+        //             //        modal: true,
+        //             //        close: function (e) { }
+        //             //    }).data("kendoWindow");
+        //             //}
+        //             //try {
+        //             //    if (sessionStorage.USER_GROUP_ID !== "ADMIN" && sessionStorage.LIST_USER_GROUP.indexOf(":ADMIN:") === -1) {
+        //             //        return that._.ui.Notification.warning($("#MSG_PERMISSION_ADMIN").text());
+        //             //    }
+        //             //    that._.ui.dl_LRSetup.open().center();
+        //             //    that._.ui.dl_LRSetup.refresh({
+        //             //        iframe: true,
+        //             //        url: `/leave-reason-setup?iframe=true`,
+        //             //    });
+        //             //}
+        //             //catch (xhr) {
+        //             //    that._.ui.Notification.error(xhr.status);
+        //             //}
+        //         }
+        //     });
+        //     return Item;
+        // };
+        // // Tạo nút thanh toolbar
+        // $_.Page.AddToolbarEdit = function (Item) {
+        //     Item.push({
+        //         type: "button",
+        //         id: ("btnSabEdit" + $_.index),
+        //         text: "Phép năm",
+        //         attributes: { "class": "buttonToolbar", "style": "width:auto;", "tkey": "lbl_PhepNam" },
+        //         icon: "info-circle",
+        //         click: function (e) {
+        //             kendo.ui.progress($("#" + $_.popup.id), true);
+        //             $.getJSON("/Hr_Leave/getSabbatical", { employee_id: model.row.EMPLOYEE_ID },
+        //                 function (data) {
+        //                     var str = '<table class="table table-bordered table-striped"><tbody>';
+        //                     if (data.length > 0) {
+        //                         if (model.CONFIG_COLUMN_SAB.length == 0) {
+        //                             str += "<tr><td tkey='SABBATICAL_LAST_YEAR'>Phép tồn năm trước</td><td>" + data[0].SABBATICAL_LAST_YEAR + '</tr>';
+        //                             if (sessionStorage.getItem("FTSVNCUSTOMER") !== "Kuwait")
+        //                                 str += "<tr><td tkey='SABBATICAL_CANCEL'>Phép tồn đã hủy</td><td>" + data[0].SABBATICAL_CANCEL + '</tr>';
+        //                             str += "<tr><td tkey='SABBATICAL_SENIORITY'>Phép thâm niên</td><td>" + data[0].SABBATICAL_SENIORITY + '</tr>';
+        //                             if (sessionStorage.getItem("FTSVNCUSTOMER") !== "Kuwait")
+        //                                 str += "<tr><td tkey='SABBATICAL_YEAR_MAX'>Phép tối đa trong năm</td><td>" + data[0].SABBATICAL_YEAR_MAX + '</tr>';
+        //                             else
+        //                                 str += "<tr><td tkey='SABBATICAL_START'>Phép tối đa trong năm</td><td>" + data[0].SABBATICAL_START + '</tr>';
+        //                             if (sessionStorage.getItem("FTSVNCUSTOMER") !== "Kuwait" &&
+        //                                 sessionStorage.getItem("FTSVNCUSTOMER") !== "IPOS") {
+        //                                 str += "<tr><td tkey='LIMIT'>Tổng phép được hưởng</td><td>" + data[0].SABBATICAL_YEAR_MAX + '</tr>';
+        //                             }
+        //                             str += "<tr><td tkey='YEAR_SUM'>Phép đã đăng ký</th><td>" + data[0].YEAR_SUM + '</tr>';
+        //                             str += "<tr><td tkey='REST_YEAR'>Phép còn lại</th><td>" + data[0].REST_YEAR + '</tr>';
+        //                             if (sessionStorage.getItem("FTSVNCUSTOMER") !== "Kuwait")
+        //                                 str += "<tr><td tkey='SABBATICAL_LIQUIDATION'>Phép đã thanh toán</td><td>" + data[0].SABBATICAL_LIQUIDATION + '</tr>';
+        //                         } else {
+        //                             model.CONFIG_COLUMN_SAB.map(x => {
+        //                                 str += `<tr><td tkey='${x}'>${TextKey(x) || x}</td><td>${data[0][x]}</tr>`;
+        //                             })
+        //                         }
+        //                     }
+        //                     str += '</tbody></table>';
+        //                     $("#txt_PhepNam").html(str);
+        //                     InitTranslate($("[tkey]").not("[tkey^='mnu_']"), $_.Lang.LangJS, $_.Lang.Hash);
+        //                     kendo.alert($("#txt_PhepNam").html());
+        //                     kendo.ui.progress($("#" + $_.popup.id), false);
+        //                 });
+        //         }
+        //     });
+        //     Item.push({
+        //         type: "button",
+        //         id: ("btnPerEdit" + $_.index),
+        //         text: "Phép nghỉ bù",
+        //         attributes: { "class": "buttonToolbar", "style": "width:auto;", "tkey": "lbl_Phepnghibu" },
+        //         icon: "info-circle",
+        //         overflow: "always",
+        //         click: function (e) {
+        //             $.getJSON(`/Hr_Time_Work_Portal/getSabbatical`, {
+        //             employee_id: sessionStorage.EMPLOYEE_ID,
+        //             date: GetFormatDate(model.month1),
+        //             num_dayoff: model.NUM_DAYOFF,
+        //             num_dayoff_remain: model.NUM_DAYOFF_REMAIN,
+        //             start_date: GetDate(PeriodStart(model.first_date, DAY_START_PERIOD_PR)),
+        //             end_date: GetDate(PeriodEnd(model.end_date, DAY_START_PERIOD_PR))
+        //         },
+        //         function (data) {
+        //             var str = '<table class="table table-bordered table-striped"><tbody>';
+        //             if (data.length > 0) {
+        //                 str += "<tr><td tkey='NUM_DAYOFF'>Tổng số giờ được hưởng</td><td>" + data[0].NUM_DAYOFF + '</tr>';
+        //                 str += "<tr><td tkey='NUM_DAYOFF_REMAIN'>Tổng số giờ đã nghỉ</td><td>" + data[0].NUM_DAYOFF_REMAIN + '</tr>';
+        //                 str += "<tr><td tkey='NUM_DAY'>Số giờ còn lại</td><td>" + data[0].NUM_DAY + '</tr>';
+        //             }
+        //             str += '</tbody></table>';
+        //             $("#txt_PhepNam").html(str);
+        //             InitTranslate($("[tkey]").not("[tkey^='mnu_']"), $_.Lang.LangJS, $_.Lang.Hash);
+        //             kendo.alert($("#txt_PhepNam").html());
+        //             kendo.ui.progress($("#" + $_.popup.id), false);
+        //         });
+        //         }
+        //     });
+        //     return Item;
+        // };
+        // // grid property
+        // $_.grid.selectable = "row";
+        // $_.grid.height = GetHeightBody() - 200;
+        // $_.grid.source.schema = {
+        //     LOT1: { type: "number" },
+        //     LOT2: { type: "number" },
+        //     IS_HOLIDAY: { type: "boolean" }
+        // };
+        // $_.label.item = [
+        //     { id: "lbl_Action", name: "Action" },
+        //     { id: "lbl_total_leave", name: "Total Leaves" },
+        //     { id: "lbl_empty_leave", name: "Không có đơn chế độ" },
+        //     { id: "bg_empty", name: "#6c757d" },
+        //     { id: "MSG_NOT_HAVE_PERMISSION_END_DAYS", name: "Bạn không được quyền, thay đổi phải trước ít nhất " + NUM_DAY_AUTO_APPROVED_LEAVE + " ngày" },
+        //     { id: "MSG_NOT_HAVE_PERMISSION_WITHDRAW_START_DAYS", name: "Bạn không được quyền rút đơn, đã qua " + NUM_DAY_AUTO_APPROVED_LEAVE + " ngày" },
+        //     { id: "lbl_btnLRSetup", name: "Cài đặt lý do chế độ" },
+        //     { id: "MSG_MUST_UPLOAD_FILE", name: "Bắt buộc phải upload giấy tờ" },
+        //     { id: "MSG_NOT_SAME_MONTH", name: "Phải tách đơn đăng ký thành 2 tháng khách nhau" },
+        //     { id: "MSG_MAX_DAY_IN_MONTH", name: "Vượt quá số ngày đăng ký cho phép" },
+        // ];
+        // // Load dữ liệu
+        // $_.Read.Data = function () {
+        //     return {
+        //         Status: model.STATUS,
+        //         Employee_Id: sessionStorage.getItem('EMPLOYEE_ID'),
+        //         Start: GetDate($_.ui.fromDate.value()),
+        //         End: GetDate($_.ui.thruDate.value()),
+        //         Pr_Key: $.fn.Request("id"),
+        //         Job_Tran_Id: $_.Job_Tran_Id,
+        //     }
+        // };
+        // $_.Read.Before = function () {
+        //     $(document).on('resizecard', '.app', function (event) {
+        //         $_.CreateChart();
+        //     });
+        //     if (!$_.ui.EMPLOYEE_ID_CHECK) {
+        //         $_.ui.EMPLOYEE_ID_CHECK =
+        //             $("#EMPLOYEE_ID_CHECK").kendoDropDownList({
+        //                 valuePrimitive: true,
+        //                 dataSource: [],
+        //                 dataValueField: "STEP_EMPLOYEE_ID",
+        //                 dataTextField: "STEP_EMPLOYEE_NAME",
+        //                 template: "#= STEP_EMPLOYEE_NAME # #= data.STATUS_AUTHORIZED #",
+        //                 valueTemplate: "#= STEP_EMPLOYEE_NAME # #= data.STATUS_AUTHORIZED #",
+        //                 optionLabel: "...",
+        //                 filter: "contains"
+        //             }).data("kendoDropDownList");
+        //     }
+        //     if (!$_.ui.EMPLOYEE_ID_APPROVED) {
+        //         $_.ui.EMPLOYEE_ID_APPROVED =
+        //             $("#EMPLOYEE_ID_APPROVED").kendoDropDownList({
+        //                 dataSource: [],
+        //                 filter: "contains",
+        //                 valuePrimitive: true,
+        //                 optionLabel: "...",
+        //                 dataValueField: "STEP_EMPLOYEE_ID",
+        //                 dataTextField: "STEP_EMPLOYEE_NAME",
+        //                 template: "#= STEP_EMPLOYEE_NAME # #= data.STATUS_AUTHORIZED #",
+        //                 valueTemplate: "#= STEP_EMPLOYEE_NAME # #= data.STATUS_AUTHORIZED #",
+        //             }).data("kendoDropDownList");
+        //     }
+        //     if (!$_.ui.NEXT_EMPLOYEE_ID) {
+        //         $_.ui.NEXT_EMPLOYEE_ID = $("#NEXT_EMPLOYEE_ID").kendoDropDownList({
+        //             filter: "contains",
+        //             valuePrimitive: true,
+        //             optionLabel: "...",
+        //             dataSource: [],
+        //             dataValueField: "STEP_EMPLOYEE_ID",
+        //             dataTextField: "STEP_EMPLOYEE_NAME",
+        //             template: "#= STEP_EMPLOYEE_NAME # #= data.STATUS_AUTHORIZED #",
+        //             valueTemplate: "#= STEP_EMPLOYEE_NAME # #= data.STATUS_AUTHORIZED #",
+        //         }).data("kendoDropDownList");
+        //     }
+        // };
+        // $_.Read.After = function () {
+        //     $("#overviewbody").height($("#summarybody").height() - $("#overviewheader").outerHeight());
+        //     let Schema = this._.grid.source.schema;
+        //     if (!$_.ui.JOB_TRAN_STATUS_ID) {
+        //         $_.ui.JOB_TRAN_STATUS_ID =
+        //             $("#JOB_TRAN_STATUS_ID").kendoDropDownList({
+        //                 valuePrimitive: true,
+        //                 filter: "contains",
+        //                 optionLabel: "...",
+        //                 dataSource: $_.DataSet.JOB_TRAN_STATUS,
+        //                 dataValueField: "JOB_TRAN_STATUS_ID",
+        //                 dataTextField: "JOB_TRAN_STATUS_NAME",
+        //             }).data("kendoDropDownList");
+        //     }
+        //     if (!$_.ui.IS_HOLIDAY) {
+        //         $_.ui.IS_HOLIDAY = $("#IS_HOLIDAY").kendoCheckBox({
+        //             change: function (e) {
+        //                 if (model.row.IS_HOLIDAY == undefined || model.row.IS_HOLIDAY == null)
+        //                 {
+        //                     model.row.set("IS_HOLIDAY", false);
+        //                 }
+        //                 else
+        //                 {
+        //                     model.row.set("IS_HOLIDAY", this.value());
+        //                 }
+        //                 $_.SetValueNumDay();
+        //             }
+        //         }).data("kendoCheckBox");
+        //     }
+        //     if (!$_.ui.COMMENTS) {
+        //         $_.ui.COMMENTS =
+        //             $("#COMMENTS").kendoTextArea({
+        //                 rows: 4,
+        //                 maxLength: Schema.COMMENTS.maxl,
+        //             }).data('kendoTextArea');
+        //     }
+        //     if (!$_.ui.STATUS) {
+        //         let Source = $_.DataSet.JOB_TRAN_STATUS.filter(x => x.JOB_TRAN_STATUS_ID != "ACCEPT" && JobStatusDefault.indexOf(x.JOB_TRAN_STATUS_ID) != -1);
+        //         $_.ui.STATUS = $("#STATUS").kendoDropDownList({
+        //             valuePrimitive: true,
+        //             value: "Wait",
+        //             dataSource: Source,
+        //             dataTextField: "JOB_TRAN_STATUS_NAME",
+        //             dataValueField: "JOB_TRAN_STATUS_ID",
+        //             optionLabel: "...",
+        //             filter: "contains",
+        //         });
+        //     }
+        //     if (!$_.ui.RQ_DAY_START) {
+        //         $_.ui.RQ_DAY_START =
+        //             $("#RQ_DAY_START")
+        //                 .kendoDatePicker({
+        //                     format: "dd/MM/yyyy",
+        //                     change: function (e) {
+        //                         let RQ_DAY = model.get("row");
+        //                         if (new Date(model.row.RQ_DAY_START) > new Date(model.row.RQ_END_START)) {
+        //                             model.set("row.RQ_END_START", RQ_DAY.RQ_DAY_START);
+        //                         }
+        //                         model.set("row.ACP_DAY_START", RQ_DAY.RQ_DAY_START);
+        //                         model.set("row.ACP_DAY_END", RQ_DAY.RQ_END_START);
+        //                         $_.SetValueNumDay();
+        //                     }
+        //                 }).data("kendoDatePicker");
+        //     }
+        //     if (!$_.ui.RQ_END_START) {
+        //         $_.ui.RQ_END_START =
+        //             $("#RQ_END_START")
+        //                 .kendoDatePicker({
+        //                     format: "dd/MM/yyyy",
+        //                     change: function (e) {
+        //                         let RQ_DAY = model.get("row");
+        //                         if (new Date(model.row.RQ_DAY_START) > new Date(model.row.RQ_END_START)) {
+        //                             model.set("row.RQ_END_START", RQ_DAY.RQ_DAY_START);
+        //                         }
+        //                         model.set("row.ACP_DAY_START", RQ_DAY.RQ_DAY_START);
+        //                         model.set("row.ACP_DAY_END", RQ_DAY.RQ_END_START);
+        //                         $_.SetValueNumDay();
+        //                         if (!$_.FlagNew) {
+        //                             $_.ui.LOT2.enable($_.IsEnd());
+        //                         }
+        //                     }
+        //                 }).data("kendoDatePicker");
+        //     }
+        //     if (!$_.ui.LEAVE_REASON_ID) {
+        //         $_.ui.LEAVE_REASON_ID =
+        //             $("#LEAVE_REASON_ID").kendoDropDownList({
+        //                 valuePrimitive: true,
+        //                 dataSource: $_.DataSet.DM_HR_LEAVE_REASON.filter(x => x.ACTIVE_WEB === 1),
+        //                 dataTextField: "LEAVE_REASON_NAME",
+        //                 dataValueField: "LEAVE_REASON_ID",
+        //                 optionLabel: "...",
+        //                 filter: "contains",
+        //                 change: function (e) {
+        //                     let item = e.sender.dataItem(e.sender.select());
+        //                     if (item === undefined)
+        //                         model.row.set("LEAVE_REASON_NAME", "");
+        //                     else
+        //                         model.row.set("LEAVE_REASON_NAME", item.LEAVE_REASON_NAME);
+        //                     if ($_.FlagNew)
+        //                         $_.ui.RQ_DAY_START.enable(true);
+        //                     else
+        //                         $_.ui.RQ_DAY_START.enable($_.IsStart());
+        //                     $_.ui.RQ_END_START.enable(true);
+        //                     if (model.row["LEAVE_REASON_ID"] == "" || model.row["LEAVE_REASON_ID"] == null || $.fn.Request("Is_Dx")) {
+        //                         $_.ui.RQ_DAY_START.enable(false);
+        //                         $_.ui.RQ_END_START.enable(false);
+        //                     }
+
+        //                     $_.SetValueNumDay();
+        //                 }
+        //             }).data("kendoDropDownList");
+        //     }
+
+        //     if (!$_.ui.LEAVE_DATE_1) {
+        //         $_.ui.LEAVE_DATE_1 = $("#LEAVE_DATE_1").kendoDatePicker({
+        //             format: "dd/MM/yyyy",
+        //             change: function (e) {}
+        //         }).data("kendoDatePicker");
+        //     }
+        //     if (!$_.ui.LEAVE_NUM_1) {
+        //         $_.ui.LEAVE_NUM_1 =
+        //             $("#LEAVE_NUM_1").kendoNumericTextBox({
+        //                 format: "#,#.######",
+        //             }).data("kendoNumericTextBox");
+        //     }
+        //     if (!$_.ui.LEAVE_EXTRA_1) {
+        //         $_.ui.LEAVE_EXTRA_1 =
+        //             $("#LEAVE_EXTRA_1").kendoTextBox({
+        //                 change: function (e) {
+        //                     let val = this.value();
+        //                     model.set("row.LEAVE_EXTRA_1", val)
+        //                 }
+        //             }).data("kendoTextBox");
+        //     }
+        //     if (!$_.ui.LEAVE_DATE_2) {
+        //         $_.ui.LEAVE_DATE_2 = $("#LEAVE_DATE_2").kendoDatePicker({
+        //             format: "dd/MM/yyyy",
+        //             change: function (e) { }
+        //         }).data("kendoDatePicker");
+        //     }
+        //     if (!$_.ui.LEAVE_NUM_2) {
+        //         $_.ui.LEAVE_NUM_2 = $("#LEAVE_NUM_2").kendoNumericTextBox({
+        //             format: "#,#.######",
+        //         }).data("kendoNumericTextBox");
+        //     }
+        //     if (!$_.ui.LEAVE_EXTRA_2) {
+        //         $_.ui.LEAVE_EXTRA_2 =
+        //             $("#LEAVE_EXTRA_2").kendoTextBox({
+        //                 change: function (e) {
+        //                     let val = this.value();
+        //                     model.set("row.LEAVE_EXTRA_2", val);
+        //                 }
+        //             }).data("kendoTextBox");
+        //     }
+        //     if (!$_.ui.LEAVE_DATE_3) {
+        //         $_.ui.LEAVE_DATE_3 = $("#LEAVE_DATE_3").kendoDatePicker({
+        //             format: "dd/MM/yyyy",
+        //             change: function (e) { }
+        //         }).data("kendoDatePicker");
+        //     }
+        //     if (!$_.ui.LEAVE_NUM_3) {
+        //         $_.ui.LEAVE_NUM_3 = $("#LEAVE_NUM_3").kendoNumericTextBox({
+        //             format: "#,#.######",
+        //         }).data("kendoNumericTextBox");
+        //     }
+        //     if (!$_.ui.LEAVE_EXTRA_3) {
+        //         $_.ui.LEAVE_EXTRA_3 = $("#LEAVE_EXTRA_3").kendoTextBox({
+        //             change: function (e) {
+        //                 let val = this.value();
+        //                 model.set("row.LEAVE_EXTRA_3", val);
+        //             }
+        //         }).data("kendoTextBox");
+        //     }
+
+        //     // if (!$_.ui.LEAVE_STATUS) {
+        //     //     $_.ui.LEAVE_STATUS =
+        //     //         $("#LEAVE_STATUS").kendoDropDownList({
+        //     //             valuePrimitive: true,
+        //     //             dataSource: $_.DataSet.HR_EMPLOYEE_LEAVE_STATUS,
+        //     //             dataTextField: "Name",
+        //     //             dataValueField: "Id",
+        //     //             optionLabel: "...",
+        //     //             filter: "contains",
+        //     //         }).data("kendoDropDownList");
+        //     // }
+        //     if (!$_.ui.LOT1) {
+        //         $_.ui.LOT1 =
+        //             $("#LOT1").kendoDropDownList({
+        //                 valuePrimitive: true,
+        //                 dataSource: $_.DataSet.DM_FROM,
+        //                 dataValueField: "ID",
+        //                 dataTextField: "NAME",
+        //                 optionLabel: "...",
+        //                 filter: "contains",
+        //                 change: function (e) {
+        //                     $_.SetValueNumDay();
+        //                 }
+        //             })
+        //                 .data("kendoDropDownList");
+        //     }
+        //     if (!$_.ui.LOT2) {
+        //         $_.ui.LOT2 =
+        //             $("#LOT2").kendoDropDownList({
+        //                 valuePrimitive: true,
+        //                 dataSource: $_.DataSet.DM_TO,
+        //                 dataValueField: "ID",
+        //                 dataTextField: "NAME",
+        //                 optionLabel: "Chosse...",
+        //                 filter: "contains",
+        //                 change: function (e) {
+        //                     $_.SetValueNumDay();
+        //                 }
+        //             })
+        //                 .data("kendoDropDownList");
+        //     }
+        //     if (!$_.ui.SUB_EMPLOYEE_ID) {
+        //         $_.ui.SUB_EMPLOYEE_ID =
+        //             $("#SUB_EMPLOYEE_ID").kendoMultiSelect({
+        //                 autoClose: false,
+        //                 filter: "contains",
+        //                 valuePrimitive: true,
+        //                 //autoBind: false,
+        //                 dataSource: {
+        //                     transport: {
+        //                         read: {
+        //                             url: `/List/GetEmployeeSub`,
+        //                             dataType: "json",
+        //                             data: function () {
+        //                                 return {
+        //                                     id: (model.row && model.row.SUB_EMPLOYEE_ID) ? model.row.SUB_EMPLOYEE_ID : "",
+        //                                     nviec_date: (model.row && model.row.ACP_DAY_START) ? GetDate(model.row.ACP_DAY_START) : GetDate(new Date()),
+        //                                     pr_org: (model.is_employeeSubPrORG) ? sessionStorage.PR_ORGANIZATION_ID: "",
+        //                                 }
+        //                             }
+        //                         }
+        //                     }
+        //                 },
+        //                 dataValueField: "EMPLOYEE_ID",
+        //                 dataTextField: "EMPLOYEE_NAME",
+        //                 itemTemplate: "#= EMPLOYEE_ID  # - #= EMPLOYEE_NAME #",
+        //                 tagTemplate: "#= EMPLOYEE_ID  # - #= EMPLOYEE_NAME #"
+        //             }).data("kendoMultiSelect");
+        //     }
+        //     if (!$_.ui.EXCLUDE_WORKDAY_ID) {
+        //         $_.ui.EXCLUDE_WORKDAY_ID =
+        //             $(`#EXCLUDE_WORKDAY_ID`).kendoSelect({
+        //                 height: 360,
+        //                 autoBind: false,
+        //                 multiple: true,
+        //                 id: "WORKDAY_ID",
+        //                 title: "Choose staff...",
+        //                 filterArr: ["WORKDAY_ID", "WORKDAY_NAME"],
+        //                 template: "#= WORKDAY_ID # - #= WORKDAY_NAME #",
+        //                 templateText: "#= WORKDAY_ID # - #= WORKDAY_NAME #",
+        //                 dataSource: {
+        //                     transport: {
+        //                         read: {
+        //                             dataType: "json",
+        //                             url: `/List/Dm_WorkDay`
+        //                         }
+        //                     }
+        //                 },
+        //                 change: function (e) {
+        //                     $_.SetValueNumDay();
+        //                 }
+        //             }).data("kendoSelect");
+        //     }
+        //     if (!$_.ui.LEAVE_HOUR) {
+        //         $_.ui.LEAVE_HOUR =
+        //             $("#LEAVE_HOUR").kendoNumericTextBox({
+        //                 format: "#,#.######",
+        //             }).data("kendoNumericTextBox");
+        //     }
+        //     //$("input[type=checkbox]")
+        //     //    .unbind()
+        //     //    .bind("change", function (li) {
+        //     //        if ($(li.target).is(':checked')) {
+        //     //            model.row.set(li.target.id, true);
+        //     //        } else {
+        //     //            model.row.set(li.target.id, false);
+        //     //        }
+        //     //        if (model.row.IS_HOLIDAY == undefined || model.row.IS_HOLIDAY == null) { model.row.set("IS_HOLIDAY", false); }
+        //     //    });
+
+        //     $_.CreateChart();
+        // };
+        // // Danh sách được xem đơn, nhận tin nhắn, email
+        // $_.ViewList = function (row) {
+        //     let arr = [];
+        //     if ($_.DataSet.DM_CHECKER_STEP) {
+        //         const dt = $.fn.distinct($_.DataSet.DM_CHECKER_STEP, "STEP_EMPLOYEE_ID")
+        //             .map(x => ({
+        //                 STEP_EMPLOYEE_ID: x.STEP_EMPLOYEE_ID
+        //             }));
+        //         arr = dt.distinct("STEP_EMPLOYEE_ID");
+        //     }
+        //     return arr.join()
+        // };
+        // // Danh sách được xem lịch sử, nhận tin nhắn, email
+        // $_.AssignList = function (row) {
+        //     const list = "".JoinArray(
+        //         $_.ViewList(row),
+        //         row.EMPLOYEE_ID_CHECK,
+        //         row.EMPLOYEE_ID_APPROVED,
+        //         row.SUB_EMPLOYEE_ID
+        //     );
+        //     return list
+        // };
+        // // Thêm mới
+        // $_.Create.Data = function () {
+        //     return {
+        //         isNotSession: true,
+        //         MENU_ID: this._.MenuId,
+        //         Job_Tran_Id: this._.Job_Tran_Id,
+        //     };
+        // };
+        // $_.Create.Default = function (row) {
+        //     $("#process").html("");
+        //     if ($.fn.Request("Is_Dx") === true) {
+        //         row.set("LEAVE_TYPE", "Dx");
+        //         if ($.fn.Request("Fr_Key_Reference") != undefined && $.fn.Request("Fr_Key_Reference") != "" && $.fn.Request("Fr_Key_Reference") != null) {
+        //             row.set("FR_KEY_UNEXPECTED_LEAVE", $.fn.Request("Fr_Key_Reference"));
+        //             let Date_Err = new Date(sessionStorage.getItem("DATE_ERR_UNEXPECTED"));
+        //             row.set("RQ_DAY_START", Date_Err);
+        //             row.set("RQ_END_START", Date_Err);
+        //             row.set("ACP_DAY_START", Date_Err);
+        //             row.set("ACP_DAY_END", Date_Err);
+        //         }
+        //     }
+        //     row.set("EMPLOYEE_ID_REG", sessionStorage.getItem('EMPLOYEE_ID'));
+        //     row.set("RQ_NUM_DAY", 1);
+        //     row.set("ACP_NUM_DAY", 1);
+        //     if (!$_.Job_Tran_Id) {
+        //         $_.Job_Tran_Id = JobTranDefault;
+        //     }
+        //     row.set("JOB_TRAN_ID", $_.Job_Tran_Id);
+        //     row.set("JOB_TRAN_STATUS_ID", "CHECK");
+        //     row.set("LOT1", 0);
+        //     row.set("LOT2", 0);
+        //     if ($_.ui.LOT1) {
+        //         $_.ui.LOT1.value(0);
+        //     }
+        //     if ($_.ui.LOT2) {
+        //         $_.ui.LOT2.value(0);
+        //     }
+        //     row.set("IS_HOLIDAY", 0);
+        //     $_.ui.RQ_DAY_START.enable(true);
+        //     $_.ui.RQ_END_START.enable(true);
+        //     if (row["LEAVE_REASON_ID"] == "" || row["LEAVE_REASON_ID"] == null || $.fn.Request("Is_Dx")) {
+        //         $_.ui.RQ_DAY_START.enable(false);
+        //         $_.ui.RQ_END_START.enable(false);
+        //     }
+        //     $_.ui.SUB_EMPLOYEE_ID.dataSource.read().then(() => {
+        //         $_.ui.SUB_EMPLOYEE_ID.value(GetDataMuiti(row.SUB_EMPLOYEE_ID));
+        //     });
+
+        //     this._.FlagNew = true;
+        //     $_.Disabled(row);
+        //     $_.ChangeButton();
+        //     return row;
+        // };
+        // // Sửa chữa
+        // $_.Edit.Default = function (row) {
+        //     $("#process").html("");
+        //     if (row.JOB_TRAN_ID) {
+        //         $_.Job_Tran_Id = row.JOB_TRAN_ID;
+        //     }
+        //     if (row.LEAVE_TYPE === "WebImport") {
+        //         $_.Type_Plan = row.LEAVE_TYPE;
+        //     }
+        //     else {
+        //         $_.Type_Plan = "0";
+        //     }
+        //     $_.ui.SUB_EMPLOYEE_ID.dataSource.read().then(() => {
+        //         $_.ui.SUB_EMPLOYEE_ID.value(GetDataMuiti(row.SUB_EMPLOYEE_ID));
+        //     });
+        //     $_.ChangeButton();
+        //     $_.Disabled(row);
+        //     InitProcess(
+        //         $("#process").onProfresh({
+        //             base: this._,
+        //             enable: () => window[this._.model]?.[this._.row]?.["JOB_TRAN_STATUS_ID"] === "WITHDRAW",
+        //         }), $_.DataSet.CONFIG_EMPLOYEE_STEP, row, this._.IdField, false, $_.Type_Plan);
+        //     return row;
+        // };
+        // //Hàm rút đơn
+        // $_.ToolbarEdit.Withdraw.hidden = false;
+        // $_.Withdraw.Data = function () {
+        //     const dt = $.fn.distinct($_.DataSet.DM_CHECKER_STEP, "STEP_EMPLOYEE_ID")
+        //         .map(x => ({
+        //             STEP_EMPLOYEE_ID: x.STEP_EMPLOYEE_ID
+        //         }));
+        //     const arr = dt.distinct("STEP_EMPLOYEE_ID");
+        //     const list = "".JoinArray(model.row.EMPLOYEE_ID, model.row.SUB_EMPLOYEE_ID, model.row.EMPLOYEE_ID_CHECK, model.row.EMPLOYEE_ID_APPROVED, arr.join());
+        //     return {
+        //         PR_KEY: model.row.PR_KEY,
+        //         NOTE: $(`#${this.idNote()}`).val(),
+        //         list_Employee: list,
+        //         isWithdrawSC: this._.SyncUI.PageUI.isWithdrawSC
+        //     }
+        // };
+        // $_.Withdraw.After = function (rs) {
+        //     if (rs.EXCEPTION_ID === 0) {
+        //         if (rs.EXCEPTION_DATA.length > 0) {
+        //             this._.Update.SaveChanges(rs);
+        //         }
+        //         $_.Source.SelectByUid(model.row);
+        //         $_.ChangeButton();
+        //         $_.Disabled(rs.EXCEPTION_DATA[0]);
+        //         ftsvn.server.sendJob($_.Job_Tran_Id,
+        //             `${model.row.EMPLOYEE_ID},
+        //             ${model.row.EMPLOYEE_ID_CHECK},
+        //             ${model.row.EMPLOYEE_ID_APPROVED},
+        //             ${SetDataMuiti(model.row.SUB_EMPLOYEE_ID)}`);
+        //         InitProcess(
+        //             $("#process").onProfresh({
+        //                 base: this._,
+        //                 enable: () => window[this._.model]?.[this._.row]?.["JOB_TRAN_STATUS_ID"] === "WITHDRAW"
+        //             }),
+        //             $_.DataSet.CONFIG_EMPLOYEE_STEP, rs.EXCEPTION_DATA[0], this._.IdField, false, $_.Type_Plan
+        //         );
+        //     }
+        //     if (rs.EXCEPTION_ID !== 0) {
+        //         $_.ui.Notification.error(rs.EXCEPTION_MESSAGE);
+        //     }
+        //     this.Progress(false);
+        // };
+        // // gửi lại đơn check lại
+        // $_.ToolbarEdit.Recheck.hidden = false;
+        // $_.Recheck.Data = function () {
+        //     const dt = $.fn.distinct($_.DataSet.DM_CHECKER_STEP, "STEP_EMPLOYEE_ID")
+        //         .map(x => ({
+        //             STEP_EMPLOYEE_ID: x.STEP_EMPLOYEE_ID
+        //         }));
+        //     const arr = dt.distinct("STEP_EMPLOYEE_ID");
+        //     const list = "".JoinArray(model.row.EMPLOYEE_ID, model.row.SUB_EMPLOYEE_ID, model.row.EMPLOYEE_ID_CHECK, model.row.EMPLOYEE_ID_APPROVED, arr.join());
+        //     return {
+        //         PR_KEY: model.row.PR_KEY,
+        //         NOTE: $(`#${this.idNote()}`).val(),
+        //         list_Employee: list
+        //     }
+        // };
+        // $_.Recheck.After = function (rs) {
+        //     if (rs.EXCEPTION_ID === 0) {
+        //         if (rs.EXCEPTION_DATA.length > 0) {
+        //             this._.Update.SaveChanges(rs);
+        //         }
+        //         $_.Source.SelectByUid(model.row);
+        //         $_.ChangeButton();
+        //         $_.Disabled(model.row);
+        //         $_.ui.Notification.success(rs.EXCEPTION_MESSAGE);
+        //         ftsvn.server.sendJob($_.Job_Tran_Id,
+        //             `${model.row.EMPLOYEE_ID},
+        //             ${model.row.EMPLOYEE_ID_CHECK},
+        //             ${model.row.EMPLOYEE_ID_APPROVED}`);
+        //         InitProcess($("#process"), $_.DataSet.CONFIG_EMPLOYEE_STEP, model.row, this._.IdField, false, $_.Type_Plan);
+        //     }
+        //     else {
+        //         $_.ui.Notification.error(rs.EXCEPTION_MESSAGE);
+        //     }
+        //     $_.Recheck.Progress(false);
+        // };
+        // // Gửi tin nhắn Transfer, đổi người duyệt
+        // $_.ToolbarEdit.Transfer.hidden = false;
+        // $_.Transfer.Rules = function () {
+        //     if ($_.FlagNew ||
+        //         model.row.JOB_TRAN_STATUS_ID === '' ||
+        //         model.row.JOB_TRAN_STATUS_ID === "ACCEPT" ||
+        //         model.row.JOB_TRAN_STATUS_ID === "APPROVED" ||
+        //         model.row.JOB_TRAN_STATUS_ID === "WITHDRAW") {
+        //         $_.ui.Notification.warning($("#lbl_transfer_permission").text());
+        //         return false;
+        //     }
+        //     if (model.rowTransfer.JOB_TRAN_STATUS_ID === undefined || model.rowTransfer.JOB_TRAN_STATUS_ID === null || model.rowTransfer.JOB_TRAN_STATUS_ID === "") {
+        //         $_.ui.Notification.warning("JOB_TRAN_STATUS_EMPTY");
+        //         return false;
+        //     }
+        //     if (model.rowTransfer.EMPLOYEE_ID_ASSIGN === undefined || model.rowTransfer.EMPLOYEE_ID_ASSIGN === null || model.rowTransfer.EMPLOYEE_ID_ASSIGN === "") {
+        //         $_.ui.Notification.warning($("#msg_assgin_to").text());
+        //         return false;
+        //     }
+        //     if (model.rowTransfer.JOB_COMMENT === undefined || model.rowTransfer.JOB_COMMENT === null || model.rowTransfer.JOB_COMMENT === "") {
+        //         $_.ui.Notification.warning($("#msg_assgin_msg").text());
+        //         return false;
+        //     }
+        //     return true;
+        // };
+        // $_.Transfer.Default = function () {
+        //     model.rowTransfer.set("FR_KEY", model.row.PR_KEY);
+        //     model.rowTransfer.set("FR_KEY_REFERENCE", model.row.PR_KEY);
+        //     model.rowTransfer.set("EMPLOYEE_ID_ASSIGN", "");
+        //     model.rowTransfer.set("EMPLOYEE_ID_APPROVED", model.row.EMPLOYEE_ID_APPROVED);
+        //     model.rowTransfer.set("EMPLOYEE_ID_ASSIGN_LIST",
+        //         `${model.row.EMPLOYEE_ID},${model.row.EMPLOYEE_ID_CHECK},${model.row.EMPLOYEE_ID_APPROVED},${SetDataMuiti(model.row.SUB_EMPLOYEE_ID)}`);
+
+        //     let Dm_Assign = $_.DataSet.CONFIG_EMPLOYEE_STEP
+        //         .map(x => ({ EMPLOYEE_ID: x.STEP_EMPLOYEE_ID, EMPLOYEE_NAME: x.STEP_EMPLOYEE_NAME }));
+
+        //     let Dm_Approver = $_.DataSet.DM_APPROVER_STEP
+        //         .map(x => ({ EMPLOYEE_ID: x.STEP_EMPLOYEE_ID, EMPLOYEE_NAME: x.STEP_EMPLOYEE_NAME }));
+        //     $_.ui.Assign_Id.setData(Dm_Assign);
+        //     $_.ui.Approved_Id.setData(Dm_Approver);
+        //     $_.ui.Approved_Id.value(model.row.EMPLOYEE_ID_APPROVED);
+        // };
+        // $_.Transfer.After = function (rs, o) {
+        //     $_.Transfer.Progress(o, false);
+        //     if (!rs.Errors) {
+        //         InitProcess($("#process"), $_.DataSet.CONFIG_EMPLOYEE_STEP, rs.EXCEPTION_DATA[0], this._.IdField, false, $_.Type_Plan);
+        //         ftsvn.server.sendJob($_.Job_Tran_Id,
+        //             `${model.row.EMPLOYEE_ID},
+        //             ${model.row.EMPLOYEE_ID_CHECK},
+        //             ${model.row.EMPLOYEE_ID_APPROVED},
+        //             ${SetDataMuiti(model.row.SUB_EMPLOYEE_ID)}`);
+        //     }
+        //     else {
+        //         $_.ui.Notification.error(rs.EXCEPTION_MESSAGE);
+        //     }
+        // };
+        // // cập nhật
+        // $_.Update.Default = function (row) {
+        //     if ($_.FlagNew) {
+        //         if ($_.ui.COMMENTS && $_.ui.COMMENTS.element && $_.ui.COMMENTS.element[0] && $_.ui.COMMENTS.element[0].value) {
+        //             if (row.COMMENTS != $_.ui.COMMENTS.element[0].value) {
+        //                 row.COMMENTS = $_.ui.COMMENTS.element[0].value;
+        //             }
+        //         }
+        //         row.LIST_VIEW = $_.AssignList(row);
+        //     }
+        // };
+        // $_.Update.Data = function () {
+        //     //const dt = $.fn.distinct($_.DataSet.DM_CHECKER_STEP, "STEP_EMPLOYEE_ID")
+        //     //    .map(x => ({
+        //     //        STEP_EMPLOYEE_ID: x.STEP_EMPLOYEE_ID
+        //     //    }));
+        //     //const arr = dt.distinct("STEP_EMPLOYEE_ID");
+        //     //const list = "".JoinArray($_.setRow[0].EMPLOYEE_ID, $_.setRow[0].SUB_EMPLOYEE_ID, $_.setRow[0].EMPLOYEE_ID_CHECK, $_.setRow[0].EMPLOYEE_ID_APPROVED);
+        //     return {
+        //         models: kendo.stringify($_.setRow),
+        //         MENU_ID: this._.MenuId,
+        //         isSaveDraft: this.isSaveDraft
+        //         //list_Employee: list
+        //     };
+        // };
+        // $_.Update.Rules = function (row) {
+        //     var Arr = ["RQ_DAY_START", "RQ_END_START"];
+        //     if (row.LEAVE_REASON_ID === '' || row.LEAVE_REASON_ID === undefined || row.LEAVE_REASON_ID === null)
+        //         return { message: "MSG_LEAVE_REASON_ID_EMPTY (Không để chống loại chế độ)", id: '', pass: false };
+        //     if (new Date(row.RQ_END_START) > new Date(row.RQ_END_START))
+        //         return { message: "Đến ngày không trước từ ngày!", id: '', pass: false };
+        //     if (row.RQ_NUM_DAY == 0)
+        //         return { message: 'Tổng ngày nghỉ phải lớn hơn 0', id: '', pass: false };
+        //     if (row.NEXT_EMPLOYEE_ID === '' || row.NEXT_EMPLOYEE_ID === undefined || row.NEXT_EMPLOYEE_ID === null)
+        //         return { message: TextKey("MSG_NEXT_EMPLOYEE_ID_NULL"), id: '', pass: false };
+        //     if (row.EMPLOYEE_ID_APPROVED === '' || row.EMPLOYEE_ID_APPROVED === undefined || row.EMPLOYEE_ID_APPROVED === null)
+        //         return { message: "MSG_EMPLOYEE_ID_APPROVED_EMPTY (Chưa chọn Người duyệt!)", id: '', pass: false };
+        //     if (sessionStorage.FTSVNCUSTOMER === "PLC" && (row.COMMENTS === '' || row.COMMENTS === undefined || row.COMMENTS === null))
+        //         return { message: $("#msg_nhapchitiet").text(), id: '', pass: false };
+        //     return { pass: true };
+        // };
+        // $_.Update.After = function (rs) {
+        //     if (!rs.Errors) {
+        //         if ($_.FlagNew) {
+        //             $_.FlagNew = false;
+        //         }
+        //         if (rs && rs.length == 1) {
+        //             if (this._.DataSet.CONFIG_EMPLOYEE_STEP && this._.DataSet.CONFIG_EMPLOYEE_STEP.length > 0) {
+        //                 InitProcess($("#process"), $_.DataSet.CONFIG_EMPLOYEE_STEP, rs[0], this._.IdField, false, $_.Type_Plan);
+        //             }
+        //         }
+        //         ftsvn.server.sendJob($_.Job_Tran_Id,`${model.row.EMPLOYEE_ID},${model.row.EMPLOYEE_ID_CHECK},${model.row.EMPLOYEE_ID_APPROVED}`);
+        //     }
+        //     this.SaveChanges(rs);
+        //     $_.ChangeButton();
+        // };
+
+        // if ($_.fn) {
+        //     $_.fn.StepReset = () => {
+        //         $_.SetValueNumDay()
+        //     };
+        //     // Ẩn hiện các nút
+        //     $_.IsStart = () => {
+        //         const offset = 1 * NUM_DAY_AUTO_APPROVED_LEAVE;
+        //         if (offset != 0) {
+        //             let today = new Date().TodayServer();
+        //             today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        //             let start = new Date(model.row.RQ_DAY_START);
+        //             start = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+        //             return ((start - today) / 1000 / 60 / 60 / 24 > offset);
+        //         }
+        //         return true;
+        //     };
+        //     $_.IsEnd = () => {
+        //         const offset = 1 * NUM_DAY_AUTO_APPROVED_LEAVE;
+        //         if (offset != 0) {
+        //             let today = new Date().TodayServer();
+        //             today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        //             let end = new Date(model.row.RQ_END_START);
+        //             end = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+        //             return ((end - today) / 1000 / 60 / 60 / 24 >= offset);
+        //         }
+        //         return true;
+        //     };
+        //     $_.Disabled = function (row) {
+        //         $_.ui.LOT1.enable(true);
+        //         $_.ui.LOT2.enable(true);
+        //         $_.ui.RQ_DAY_START.enable(true);
+        //         $_.ui.RQ_END_START.enable(true);
+        //         $_.ui.JOB_TRAN_STATUS_ID.enable(false);
+        //         if ($_.ui.NEXT_EMPLOYEE_ID) { $_.ui.NEXT_EMPLOYEE_ID.enable(false); }
+        //         if ($_.ui.LEAVE_DATE_1) { $_.ui.LEAVE_DATE_1.enable(false); }
+        //         if ($_.ui.LEAVE_NUM_1) { $_.ui.LEAVE_NUM_1.enable(false); }
+        //         if ($_.ui.LEAVE_EXTRA_1) { $_.ui.LEAVE_EXTRA_1.enable(false); }
+        //         if ($_.ui.LEAVE_DATE_2) { $_.ui.LEAVE_DATE_2.enable(false); }
+        //         if ($_.ui.LEAVE_NUM_2) { $_.ui.LEAVE_NUM_2.enable(false); }
+        //         if ($_.ui.LEAVE_EXTRA_2) { $_.ui.LEAVE_EXTRA_2.enable(false); }
+        //         if ($_.ui.LEAVE_DATE_3) { $_.ui.LEAVE_DATE_3.enable(false); }
+        //         if ($_.ui.LEAVE_NUM_3) { $_.ui.LEAVE_NUM_3.enable(false); }
+        //         if ($_.ui.LEAVE_EXTRA_3) { $_.ui.LEAVE_EXTRA_3.enable(false); }
+        //         if ($_.FlagNew) {
+        //             $_.ui.LOT1.enable($_.IsStart());
+        //             $_.ui.RQ_DAY_START.enable($_.IsStart());
+        //             $_.ui.LOT2.enable($_.IsEnd());
+        //             $_.ui.LEAVE_REASON_ID.enable(true);
+        //             $_.ui.LEAVE_HOUR.enable(false);
+        //             $_.ui.IS_HOLIDAY.enable(true);
+        //             $_.ui.LOT1.enable(true);
+        //             $_.ui.LOT2.enable(true);
+        //             $_.ui.RQ_DAY_START.enable(true);
+        //             $_.ui.RQ_END_START.enable(true);
+        //             $_.ui.SUB_EMPLOYEE_ID.enable(true);
+        //             $_.ui.EMPLOYEE_ID_CHECK.enable(true);
+        //             $_.ui.EMPLOYEE_ID_APPROVED.enable(true);
+        //             if ($_.ui.NEXT_EMPLOYEE_ID) { $_.ui.NEXT_EMPLOYEE_ID.enable(true); }
+        //             if ($_.ui.LEAVE_DATE_1) { $_.ui.LEAVE_DATE_1.enable(true); }
+        //             if ($_.ui.LEAVE_NUM_1) { $_.ui.LEAVE_NUM_1.enable(true); }
+        //             if ($_.ui.LEAVE_EXTRA_1) { $_.ui.LEAVE_EXTRA_1.enable(true); }
+        //             if ($_.ui.LEAVE_DATE_2) { $_.ui.LEAVE_DATE_2.enable(true); }
+        //             if ($_.ui.LEAVE_NUM_2) { $_.ui.LEAVE_NUM_2.enable(true); }
+        //             if ($_.ui.LEAVE_EXTRA_2) { $_.ui.LEAVE_EXTRA_2.enable(true); }
+        //             if ($_.ui.LEAVE_DATE_3) { $_.ui.LEAVE_DATE_3.enable(true); }
+        //             if ($_.ui.LEAVE_NUM_3) { $_.ui.LEAVE_NUM_3.enable(true); }
+        //             if ($_.ui.LEAVE_EXTRA_3) { $_.ui.LEAVE_EXTRA_3.enable(true); }
+        //             $_.ui.COMMENTS.enable(true);
+        //             $_.ui.EXCLUDE_WORKDAY_ID.enable(true);
+        //         }
+        //         else {
+        //             $_.ui.LOT1.enable($_.IsStart());
+        //             $_.ui.RQ_DAY_START.enable($_.IsStart());
+        //             $_.ui.LOT2.enable($_.IsEnd());
+        //             $_.ui.RQ_END_START.enable(true);
+        //             if (row.JOB_TRAN_STATUS_ID == "WITHDRAW" || row.JOB_TRAN_STATUS_ID == "REJECT" || row.JOB_TRAN_STATUS_ID == "DRAFT") {
+        //                 $_.ui.LEAVE_REASON_ID.enable(true);
+        //                 $_.ui.LEAVE_HOUR.enable(false);
+        //                 $_.ui.IS_HOLIDAY.enable(true);
+        //                 $_.ui.SUB_EMPLOYEE_ID.enable(true);
+        //                 $_.ui.EMPLOYEE_ID_CHECK.enable(true);
+        //                 $_.ui.EMPLOYEE_ID_APPROVED.enable(true);
+        //                 if ($_.ui.NEXT_EMPLOYEE_ID) { $_.ui.NEXT_EMPLOYEE_ID.enable(true); }
+        //                 if ($_.ui.LEAVE_DATE_1) { $_.ui.LEAVE_DATE_1.enable(true); }
+        //                 if ($_.ui.LEAVE_NUM_1) { $_.ui.LEAVE_NUM_1.enable(true); }
+        //                 if ($_.ui.LEAVE_EXTRA_1) { $_.ui.LEAVE_EXTRA_1.enable(true); }
+        //                 if ($_.ui.LEAVE_DATE_2) { $_.ui.LEAVE_DATE_2.enable(true); }
+        //                 if ($_.ui.LEAVE_NUM_2) { $_.ui.LEAVE_NUM_2.enable(true); }
+        //                 if ($_.ui.LEAVE_EXTRA_2) { $_.ui.LEAVE_EXTRA_2.enable(true); }
+        //                 if ($_.ui.LEAVE_DATE_3) { $_.ui.LEAVE_DATE_3.enable(true); }
+        //                 if ($_.ui.LEAVE_NUM_3) { $_.ui.LEAVE_NUM_3.enable(true); }
+        //                 if ($_.ui.LEAVE_EXTRA_3) { $_.ui.LEAVE_EXTRA_3.enable(true); }
+        //                 $_.ui.COMMENTS.enable(true);
+        //                 $_.ui.EXCLUDE_WORKDAY_ID.enable(true);
+        //             }
+        //             else {
+        //                 $_.ui.IS_HOLIDAY.enable(false);
+        //                 $_.ui.LOT1.enable(false);
+        //                 $_.ui.LOT2.enable(false);
+        //                 $_.ui.RQ_DAY_START.enable(false);
+        //                 $_.ui.RQ_END_START.enable(false);
+        //                 $_.ui.LEAVE_REASON_ID.enable(false);
+        //                 $_.ui.LEAVE_HOUR.enable(false);
+        //                 $_.ui.EXCLUDE_WORKDAY_ID.enable(false);
+        //                 $_.ui.COMMENTS.enable(false);
+        //                 $_.ui.SUB_EMPLOYEE_ID.enable(false);
+        //                 $_.ui.EMPLOYEE_ID_CHECK.enable(false);
+        //                 $_.ui.EMPLOYEE_ID_APPROVED.enable(false);
+        //                 if ($_.ui.NEXT_EMPLOYEE_ID) { $_.ui.NEXT_EMPLOYEE_ID.enable(false); }
+        //                 if ($_.ui.LEAVE_DATE_1) { $_.ui.LEAVE_DATE_1.enable(false); }
+        //                 if ($_.ui.LEAVE_NUM_1) { $_.ui.LEAVE_NUM_1.enable(false); }
+        //                 if ($_.ui.LEAVE_EXTRA_1) { $_.ui.LEAVE_EXTRA_1.enable(false); }
+        //                 if ($_.ui.LEAVE_DATE_2) { $_.ui.LEAVE_DATE_2.enable(false); }
+        //                 if ($_.ui.LEAVE_NUM_2) { $_.ui.LEAVE_NUM_2.enable(false); }
+        //                 if ($_.ui.LEAVE_EXTRA_2) { $_.ui.LEAVE_EXTRA_2.enable(false); }
+        //                 if ($_.ui.LEAVE_DATE_3) { $_.ui.LEAVE_DATE_3.enable(false); }
+        //                 if ($_.ui.LEAVE_NUM_3) { $_.ui.LEAVE_NUM_3.enable(false); }
+        //                 if ($_.ui.LEAVE_EXTRA_3) { $_.ui.LEAVE_EXTRA_3.enable(false); }
+        //             }
+        //             if (row.FR_KEY_UNEXPECTED_LEAVE != "" &&
+        //                 row.FR_KEY_UNEXPECTED_LEAVE != null &&
+        //                 row.FR_KEY_UNEXPECTED_LEAVE != undefined &&
+        //                 row.FR_KEY_UNEXPECTED_LEAVE != "00000000-0000-0000-0000-000000000000") {
+        //                 $_.ui.RQ_DAY_START.enable(false);
+        //                 $_.ui.RQ_END_START.enable(false);
+        //             }
+        //             if (isApprovedWithdraw == 1) {
+        //                 $_.ui.IS_HOLIDAY.enable(true);
+        //                 $_.ui.LOT2.enable(true);
+        //                 $_.ui.RQ_END_START.enable(true);
+        //             }
+        //         }
+        //         if ($_.ui.NEXT_EMPLOYEE_ID) {
+        //             if ($_.DataSet.CONFIG_EMPLOYEE_STEP) {
+        //                 let stepNow = $_.DataSet.CONFIG_EMPLOYEE_STEP.filter(x => x.STEP_ID == (row.STEP_ID + 1));
+        //                 $_.ui.NEXT_EMPLOYEE_ID.setDataSource(stepNow);
+        //                 $_.ui.NEXT_EMPLOYEE_ID.value(row.NEXT_EMPLOYEE_ID);
+        //             }
+        //         }
+        //     };
+        //     $_.ChangeButton = function () {
+
+        //         let isUseDraft = false;
+        //         const findUDraft = this.SyncUI.PageUI.ToolbarEdit.find(x => x.id === "btnSaveDraftEdit" + this.index);
+        //         if (findUDraft !== undefined) {
+        //             isUseDraft = (!findUDraft.hidden) ? true : false;
+        //         }
+        //         $_.ui.ToolbarEdit.show($("#btnSaveEdit" + $_.index));
+        //         $_.ui.ToolbarEdit.hide($("#btnSaveDraftEdit" + $_.index));
+        //         $_.ui.ToolbarEdit.hide($("#btnWithdrawEdit" + $_.index));
+        //         $_.ui.ToolbarEdit.hide($("#btnRecheckEdit" + $_.index));
+        //         $_.ui.ToolbarEdit.hide($("#btnPrintEdit" + $_.index));
+
+        //         if (model.row.JOB_TRAN_STATUS_ID === "DRAFT") {
+        //             $_.ui.ToolbarEdit.show($("#btnSaveEdit" + $_.index));
+        //             if (isUseDraft) {
+        //                 $_.ui.ToolbarEdit.show($("#btnSaveDraftEdit" + $_.index));
+        //             }
+        //             $_.ui.ToolbarEdit.hide($("#btnWithdrawEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.hide($("#btnPrintEdit" + $_.index));
+        //         }
+        //         else if (model.row.JOB_TRAN_STATUS_ID === "WITHDRAW") {
+        //             $_.ui.ToolbarEdit.show($("#btnRecheckEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.hide($("#btnWithdrawEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.hide($("#btnPrintEdit" + $_.index));
+        //         }
+        //         else if (model.row.JOB_TRAN_STATUS_ID === "CANCEL") {
+        //             $_.ui.ToolbarEdit.hide($("#btnRecheckEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.hide($("#btnWithdrawEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.hide($("#btnPrintEdit" + $_.index));
+        //         }
+        //         else if (model.row.JOB_TRAN_STATUS_ID === "APPROVED") {
+        //             $_.ui.ToolbarEdit.hide($("#btnWithdrawEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.hide($("#btnRecheckEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.show($("#btnPrintEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.hide($("#btnSaveEdit" + $_.index));
+        //             if (isApprovedWithdraw == 1) {
+        //                 $_.ui.ToolbarEdit.show($("#btnSaveEdit" + $_.index));
+        //             }
+        //         }
+        //         else if (model.row.JOB_TRAN_STATUS_ID === "REJECT") {
+        //             $_.ui.ToolbarEdit.show($("#btnWithdrawEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.show($("#btnRecheckEdit" + $_.index));
+        //         }
+        //         else if (model.row.JOB_TRAN_STATUS_ID === "ACCEPT") {
+        //             $_.ui.ToolbarEdit.show($("#btnWithdrawEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.hide($("#btnRecheckEdit" + $_.index));
+        //             $_.ui.ToolbarEdit.hide($("#btnSaveEdit" + $_.index));
+        //             if (isApprovedWithdraw == 1) {
+        //                 $_.ui.ToolbarEdit.show($("#btnSaveEdit" + $_.index));
+        //             }
+        //         }
+        //         else if (model.row.JOB_TRAN_STATUS_ID === "CHECK") {
+        //             $_.ui.ToolbarEdit.hide($("#btnRecheckEdit" + $_.index));
+        //             if (!$_.FlagNew) {
+        //                 $_.ui.ToolbarEdit.show($("#btnWithdrawEdit" + $_.index));
+        //                 $_.ui.ToolbarEdit.show($("#btnPrintEdit" + $_.index));
+        //                 $_.ui.ToolbarEdit.hide($("#btnSaveEdit" + $_.index));
+        //                 if (isApprovedWithdraw == 1) {
+        //                     $_.ui.ToolbarEdit.show($("#btnSaveEdit" + $_.index));
+        //                 }
+        //             }
+        //             else {
+        //                 if (isUseDraft) {
+        //                     $_.ui.ToolbarEdit.show($("#btnSaveDraftEdit" + $_.index));
+        //                 }
+        //             }
+        //         }
+        //         else if (model.row.JOB_TRAN_STATUS_ID === "CHECKED") {
+        //             $_.ui.ToolbarEdit.hide($("#btnRecheckEdit" + $_.index));
+        //             if (!$_.FlagNew) {
+        //                 $_.ui.ToolbarEdit.show($("#btnWithdrawEdit" + $_.index));
+        //                 $_.ui.ToolbarEdit.show($("#btnPrintEdit" + $_.index));
+        //                 $_.ui.ToolbarEdit.hide($("#btnSaveEdit" + $_.index));
+        //                 if (isApprovedWithdraw == 1) {
+        //                     $_.ui.ToolbarEdit.show($("#btnSaveEdit" + $_.index));
+        //                 }
+
+        //             }
+        //         }
+        //     };
+        //     // Tính ngày nghỉ
+        //     $_.SetValueNumDay = function () {
+        //         kendo.ui.progress($("#" + $_.popup.id), true);
+        //         $_.Update.Before();
+        //         $.post(`/${$_.Controller}/SetValueNumDay`,
+        //             {
+        //                 models: kendo.stringify($_.setRow)
+        //             },
+        //             function (data) {
+        //                 model.row.set("ACP_NUM_DAY", data.Acp_Num_Day);
+        //                 model.row.set("RQ_NUM_DAY", data.Acp_Num_Day);
+
+        //                 if (data.Acp_Num_Day > 0) {
+        //                     model.row.set("LEAVE_HOUR", data.Acp_Num_Day * 8);
+        //                     $_.ui.LEAVE_HOUR.enable(false);
+        //                 }
+        //                 if ($_.FlagNew ||
+        //                     (model.row && model.row.JOB_TRAN_STATUS_ID === "DRAFT") ||
+        //                     (model.row && model.row.JOB_TRAN_STATUS_ID === "WITHDRAW"))
+        //                 {
+        //                     if (data.STEP_ID !== undefined) {
+        //                         model.row.set("STEP_ID", data.STEP_ID);
+        //                     }
+        //                     if (data.FR_KEY_STEP !== undefined) {
+        //                         model.row.set("FR_KEY_STEP", data.FR_KEY_STEP);
+        //                     }
+        //                     if (data.JOB_TRAN_ID !== undefined) {
+        //                         model.row.set("JOB_TRAN_ID", data.JOB_TRAN_ID);
+        //                         $_.Job_Tran_Id = model.row.JOB_TRAN_ID;
+        //                     }
+        //                     if (data.JOB_TRAN_STATUS_ID !== undefined && model.row.JOB_TRAN_STATUS_ID !== "WITHDRAW") {
+        //                         model.row.set("JOB_TRAN_STATUS_ID", data.JOB_TRAN_STATUS_ID);
+        //                     }
+        //                     if (data.EMPLOYEE_ID !== undefined) {
+        //                         model.row.set("EMPLOYEE_ID", data.EMPLOYEE_ID);
+        //                     }
+        //                     if (data.EMPLOYEE_NAME !== undefined) {
+        //                         model.row.set("EMPLOYEE_NAME", data.EMPLOYEE_NAME);
+        //                     }
+        //                     if (data.POSITION_ID !== undefined) {
+        //                         model.row.set("POSITION_ID", data.POSITION_ID);
+        //                     }
+        //                     if (data.POSITION_NAME !== undefined) {
+        //                         model.row.set("POSITION_NAME", data.POSITION_NAME);
+        //                     }
+        //                     if (data.PR_ORGANIZATION_ID !== undefined) {
+        //                         model.row.set("PR_ORGANIZATION_ID", data.PR_ORGANIZATION_ID);
+        //                     }
+        //                     if (data.PR_ORGANIZATION_NAME !== undefined) {
+        //                         model.row.set("PR_ORGANIZATION_NAME", data.PR_ORGANIZATION_NAME);
+        //                     }
+        //                     if (data.EMPLOYEE_ID_CHECK !== undefined) {
+        //                         model.row.set("EMPLOYEE_ID_CHECK", data.EMPLOYEE_ID_CHECK);
+        //                     }
+        //                     if (data.EMPLOYEE_ID_CHECK_NAME !== undefined) {
+        //                         model.row.set("EMPLOYEE_ID_CHECK_NAME", data.EMPLOYEE_ID_CHECK_NAME);
+        //                     }
+        //                     if (data.EMPLOYEE_ID_APPROVED !== undefined) {
+        //                         model.row.set("EMPLOYEE_ID_APPROVED", data.EMPLOYEE_ID_APPROVED);
+        //                     }
+        //                     if (data.EMPLOYEE_ID_APPROVED_NAME !== undefined) {
+        //                         model.row.set("EMPLOYEE_ID_APPROVED_NAME", data.EMPLOYEE_ID_APPROVED_NAME);
+        //                     }
+        //                     if (data.NEXT_EMPLOYEE_ID !== undefined) {
+        //                         model.row.set("NEXT_EMPLOYEE_ID", data.NEXT_EMPLOYEE_ID);
+        //                     }
+        //                     if (data.NEXT_EMPLOYEE_NAME !== undefined) {
+        //                         model.row.set("NEXT_EMPLOYEE_NAME", data.NEXT_EMPLOYEE_NAME);
+        //                     }
+        //                     if (data.DM_CHECKER_STEP != undefined) {
+        //                         model.row.set("LIST_VIEW", $_.ViewList(model.row));
+        //                     }
+
+        //                     model.row.set("LIST_STEP", null);
+        //                     $_.GetManagerStep.After(data, model.row, true);
+
+        //                     if (data.CONFIG_EMPLOYEE_STEP) {
+        //                         InitProcess($("#process").onProfresh({
+        //                             base: $_,
+        //                             enable: () => model.row["JOB_TRAN_STATUS_ID"] === "WITHDRAW",
+        //                         }), data.CONFIG_EMPLOYEE_STEP, model.row, $_.IdField, false, $_.Type_Plan);
+        //                     }
+        //                 }
+        //                 kendo.ui.progress($("#" + $_.popup.id), false);
+        //             }, "json");
+        //     };
+        // }
+
+        // // Source
+        // $_.Source.After = function () {
+        //     if ($_.ui.RQ_DAY_START !== undefined) {
+        //         if ($.fn.Request("FlagNew") === true && $.fn.Request("Is_Dx") === true) {
+        //             $_.Create.Execute();
+        //         }
+        //     }
+        // };
+        // //* Chart dữ liệu
+        // $_.TitleChart = function () {
+        //     if ($_.DataSet.COUNT_LEAVE_REASON.length === 0) {
+        //         $("#chart_title").html("<p>" + $("#lbl_empty_leave").text() + "</p>");
+        //     }
+        //     else {
+        //         const sum = $_.DataSet.COUNT_LEAVE_REASON.reduce((a, b) => a + b.COUNT, 0);
+        //         $("#chart_title").html(`<p>${$("#lbl_total_leave").text()}</p><p style="margin:0;">${sum}</p>`);
+        //     }
+        //     $("#chart_title").width($("#overviewbody").width() / 2 - 10);
+        // };
+        // $_.CreateChart = function () {
+        //     //----- Begin CreateChart -----//
+        //     $.post(`/${$_.Controller}/GetTotalLeave`, { Start: GetDate($_.ui.fromDate.value()), End: GetDate($_.ui.thruDate.value()) }).done(rs => {
+        //         let datatable = [];
+        //         try {
+        //             datatable = JSON.parse(rs);
+        //             $_.DataSet["COUNT_LEAVE_REASON"] = datatable;
+        //         } catch (ex) { }
+        //         // Tiêu đề
+        //         $_.TitleChart();
+
+        //         let Source = [...$_.DataSet.COUNT_LEAVE_REASON];
+        //         if ($_.DataSet.COUNT_LEAVE_REASON.length === 0) {
+        //             Source.push({ COUNT: 100, LEAVE_REASON_ID: "KHONG_DON", LEAVE_REASON_NAME: $("#lbl_empty_leave").text(), LEAVE_REASON_COLOR: $("#bg_empty").text(), percentage: 1 });
+        //         }
+
+        //         if (!$_.ui.chart_apply) {
+        //             $_.ui.chart_apply = $("#chart_apply").kendoChart({
+        //                 legend: { position: "bottom" },
+        //                 dataSource: { data: Source },
+        //                 chartArea: { height: 350 },
+        //                 seriesDefaults: {
+        //                     overlay: {
+        //                         gradient: "none"
+        //                     },
+        //                     labels: {
+        //                         template: "#= category # - #= value#",
+        //                         position: "outsideEnd",
+        //                         visible: false,
+        //                         background: "transparent"
+        //                     },
+        //                 },
+        //                 series: [{
+        //                     type: "donut",
+        //                     field: "COUNT",
+        //                     categoryField: "LEAVE_REASON_NAME",
+        //                     colorField: "LEAVE_REASON_COLOR",
+        //                     holeSize: 95,
+        //                     padding: 20,
+        //                     opacity: 0.8,
+        //                 }],
+        //                 seriesHover: function (e) {
+        //                     if ($_.DataSet.COUNT_LEAVE_REASON.length === 0)
+        //                         $("#chart_title").html("<p>" + $("#lbl_empty_leave").text() + "</p>");
+        //                     else
+        //                         $("#chart_title").html(`<p>${e.category}</p><p style="margin:0;">${e.value}</p>`);
+        //                 },
+        //                 tooltip: {
+        //                     visible: true,
+        //                     template: function (item) {
+        //                         if (item.dataItem && item.dataItem.LEAVE_REASON_ID === "KHONG_DON")
+        //                             return item.category;
+        //                         else
+        //                             return item.category + ": " + item.value;
+        //                     },
+        //                 }
+        //             }).data("kendoChart");
+        //         }
+        //         else {
+        //             $_.ui.chart_apply.setDataSource(Source);
+        //         }
+
+        //         // Sự kiện dê chuột khỏi đối tượng
+        //         $("#chart_apply")
+        //             .unbind("mouseleave")
+        //             .mouseleave(function (e) {
+        //                 if (e.relatedTarget &&
+        //                     (
+        //                         e.relatedTarget.className === "k-tooltip-content" ||
+        //                         e.relatedTarget.className === "k-tooltip k-chart-tooltip"
+        //                     )
+        //                 ) { return; }
+        //                 $_.TitleChart();
+        //             });
+        //     });
+        //     //----- End CreateChart ----//
+        // };
+        // // Đính kèm file
+        // if ($_.Attach) {
+        //     $_.ToolbarEdit.Attach.hidden = false;
+        //     $_.Attach.Update.Granted = function (response, item) {
+        //         if (model.row && model.row.EMPLOYEE_ID == sessionStorage.EMPLOYEE_ID) {
+        //             //if (model.row && model.row.JOB_TRAN_STATUS_ID != "DRAFT" && model.row.JOB_TRAN_STATUS_ID != "WITHDRAW" && model.row.JOB_TRAN_STATUS_ID != "REJECT" && model.row.JOB_TRAN_STATUS_ID != "CANCEL") {
+        //             //    return false;
+        //             //}
+        //             return true;
+        //         }
+        //         return false;
+        //     };
+        //     $_.Attach.Destroy.Granted = function (response, item) {
+        //         if (model.row && model.row.EMPLOYEE_ID == sessionStorage.EMPLOYEE_ID) {
+        //             if (model.row && model.row.JOB_TRAN_STATUS_ID != "DRAFT" && model.row.JOB_TRAN_STATUS_ID != "WITHDRAW" && model.row.JOB_TRAN_STATUS_ID != "REJECT" && model.row.JOB_TRAN_STATUS_ID != "CANCEL" && model.row.STATUS_ROWS != true) {
+        //                 return false;
+        //             }
+        //             return true;
+        //         }
+        //         return false;
+        //     };
+        // }
+
+
+
+        //-------------------------Mục cấu hình-----------------//
+        $_.Config_Default = async function () {
+        config_dashboard = $("#dl_default").kendoWindow({
+        width: 600,
+        modal: true,
+        visible: false,
+        resizable: false,
+        actions: ["Close"],
+        }).data("kendoWindow");
+
+        $("#NUM_DAYOFF").kendoTextBox({}).data("kendoTextBox");
+        $("#NUM_DAYOFF_REMAIN").kendoTextBox({}).data("kendoTextBox");
+        $("#is_employeeSubPrORG").kendoCheckBox({
+        change: function (e) {
+        model.set("is_employeeSubPrORG", this.value());
+        }
+        }).data("kendoCheckBox");
+        //Mở cấu hình và lưu cấu hình
+        $("#employee-dashboard-setting").unbind("click").bind("click", function (e) {
+        config_dashboard.center().open();
+        })
+        $("#btnChoose").click(function (e) {
+        SyncDefaultvalue({
+        NUM_DAYOFF: $("#NUM_DAYOFF").val(),
+        NUM_DAYOFF_REMAIN: $("#NUM_DAYOFF_REMAIN").val(),
+        VISIBLE_CONTROL: model.VISIBLE_CONTROL,
+        CONFIG_COLUMN_SAB: model.CONFIG_COLUMN_SAB.join(","),
+        is_employeeSubPrORG: model.is_employeeSubPrORG,
+        });
+        });
+        var visibleControl = null;
+        if (!visibleControl) {
+        visibleControl = $("#VISIBLE_CONTROL").kendoMultiSelect({
+        dataSource: model.DM_VISIBLE_CONTROL,
+        placeholder: "...",
+        autoClose: false,
+        filter: "contains",
+        //valuePrimitive: true,
+        change: function (e) {
+        let val = e.sender.value();
+        model.set("VISIBLE_CONTROL", val);
+        }
+        }).data("kendoMultiSelect");
+        }
+        if (visibleControl) {
+        visibleControl.value(model.VISIBLE_CONTROL);
+        }
+        if (!$_.ui.CONFIG_COLUMN_SAB) {
+        $_.ui.CONFIG_COLUMN_SAB =
+        $("#CONFIG_COLUMN_SAB").kendoMultiSelect({
+        dataSource:["YEAR_SUM","SABBATICAL_LAST_YEAR","SABBATICAL_YEAR","SABBATICAL_CANCEL","LIMIT","REST","NOTES","SABBATICAL_YEAR_MAX","SABBATICAL_SENIORITY","SABBATICAL_LIQUIDATION","SABBATICAL_LIQUIDATION_MONTH","OFFSET","EX_A1","EX_A2","EX_A3","EX_A4","EX_A5","EX_A6","EX_A7","EX_A8","EX_A9","EX_B1","EX_B2","EX_B3","EX_B4","EX_B5","EX_B6","EX_B7","EX_B8","EX_B9","COPY_B1","COPY_B2","COPY_B3","COPY_B4","COPY_B5","COPY_B6","COPY_B7","COPY_B8","COPY_B9","COPY_TX_A1","COPY_TX_A2","COPY_TX_A3","COPY_TX_A4","COPY_TX_A5","COPY_DT_A1","COPY_DT_A2","COPY_DT_A3","COPY_DT_A4","COPY_DT_A5","EX_C1","EX_C2","EX_C3","EX_C4","EX_C5","EX_C6","EX_C7","EX_C8","EX_C9","EX_D1","EX_D2","EX_D3","EX_D4","EX_D5","EX_D6","EX_D7","EX_D8","EX_D9","COPY_A1","COPY_A2","COPY_A3","COPY_A4","COPY_A5","COPY_A6","COPY_A7","COPY_A8","COPY_A9","COPY_C1","COPY_C2","COPY_C3","COPY_C4","COPY_C5","COPY_C6","COPY_C7","COPY_C8","COPY_C9","COPY_D1","COPY_D2","COPY_D3","COPY_D4","COPY_D5","COPY_D6","COPY_D7","COPY_D8","COPY_D9","STR_EXTR_A1","STR_EXTR_A2","STR_EXTR_A3","STR_EXTR_A4","STR_EXTR_A5","STR_EXTR_A6","STR_EXTR_A7","STR_EXTR_A8","STR_EXTR_A9","MONTH_ADD1","MONTH_ADD2","MONTH_ADD3","MONTH_ADD4","MONTH_ADD5","MONTH_ADD6","MONTH_ADD7","MONTH_ADD8","MONTH_ADD9","MONTH_ADD10","MONTH_ADD11","MONTH_ADD12","MONTH_CALC1","MONTH_CALC2","MONTH_CALC3","MONTH_CALC4","MONTH_CALC5","MONTH_CALC6","MONTH_CALC7","MONTH_CALC8","MONTH_CALC9","MONTH_CALC10","MONTH_CALC11","MONTH_CALC12","MONTH_CALC_SUM","ORIGIN_YEAR_SUM","ORIGIN_SABBATICAL_LAST_YEAR","ORIGIN_SABBATICAL_YEAR","ORIGIN_SABBATICAL_CANCEL","ORIGIN_LIMIT","ORIGIN_REST","ORIGIN_SABBATICAL_YEAR_MAX","ORIGIN_SABBATICAL_SENIORITY","ORIGIN_SABBATICAL_LIQUIDATION","ORIGIN_SABBATICAL_LIQUIDATION_MONTH","REST_YEAR","EMPLOYEE_NAME","DATE_COMPANY","DATE_GROUP_COMPANY","PR_ORGANIZATION_ID","PR_ORGANIZATION_NAME","HR_ORGANIZATION_TYPE","PR_ORGANIZATION_NAME_EN","PR_ORGANIZATION_NAME_OTHER","POSITION_ID","EMPLOYEE_LEVEL_NAME","EMPLOYEE_LEVEL_NAME_OTHER","POSITION_NAME_EN","POSITION_NAME_OTHER","HR_PARENT_ORGANIZATION_ID","ORGANIZATION_ID","PR_ORG_LV1_ID","PR_ORG_LV2_ID","PR_ORG_LV3_ID","PR_ORG_LV4_ID","PR_ORG_LV5_ID","PR_ORG_LV6_ID","PR_ORG_NAME_LV1","PR_ORG_NAME_EN_LV1","PR_ORG_NAME_OTHER_LV1","PR_ORG_NAME_LV2","PR_ORG_NAME_EN_LV2","PR_ORG_NAME_OTHER_LV2","PR_ORG_NAME_LV3","PR_ORG_NAME_EN_LV3","PR_ORG_NAME_OTHER_LV3","PR_ORG_NAME_LV4","PR_ORG_NAME_EN_LV4","PR_ORG_NAME_OTHER_LV4","PR_ORG_NAME_LV5","PR_ORG_NAME_EN_LV5","PR_ORG_NAME_OTHER_LV5","PR_ORG_NAME_LV6","PR_ORG_NAME_EN_LV6","PR_ORG_NAME_OTHER_LV6","ORGANIZATION_NAME","START_DATE_IS_OFFICIAL","START_DATE_SABBATICAL","SABBATICAL_START","STR_START_DATE","STR_END_DATE","STR_LAST_UPDATE","STR_COPY_DT_A1","STR_COPY_DT_A2","STR_COPY_DT_A3","STR_COPY_DT_A4","STR_COPY_DT_A5","STR_DATE_COMPANY","STR_DATE_GROUP_COMPANY","STR_EMPLOYEE_STATUS_DATE","STR_START_DATE_IS_OFFICIAL","STR_START_DATE_SABBATICAL"],
+        // dataSource: new kendo.data.DataSource({
+        //     transport: {
+        //         read: {
+        //             url: `/Hr_Leave/getSabbatical`,
+        //             data: function () {
+        //                 return {
+        //                     employee_id: sessionStorage.EMPLOYEE_ID,
+        //                     isConfig: true
+        //                 };
+        //             }
+        //         }
+        //     },
+        //     schema: {
+        //         data: function (response) {
+        //             return response.split(",");
+        //         }
+        //     }
+        // }),
+        placeholder: "...",
+        autoClose: false,
+        filter: "contains",
+        //valuePrimitive: true,
+        change: function (e) {
+        let val = e.sender.value();
+        model.set("CONFIG_COLUMN_SAB", val);
+        }
+        }).data("kendoMultiSelect");
+        }
+        };
+
+        model.VISIBLE_CONTROL.map((x) => {
+        model.visibleControl.set(x, true)
+        });
+        $_.Config_Default();
+        // Hàm khởi tạo
+        //$_.InitBase();
+        });
+
+
+    </script>
+}
+
+

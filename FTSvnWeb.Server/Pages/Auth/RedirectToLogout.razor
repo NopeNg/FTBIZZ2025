@@ -1,0 +1,26 @@
+﻿@page "/logout-redirect"
+@layout LoginLayout
+@using FTSvnWeb.Server.Base
+@using FTSvnWeb.Server.Base.Hubs
+@using FTSvnWeb.Server.Base.Scoped
+@using Microsoft.AspNetCore.SignalR
+@using static FTSvnWeb.Server.Base.Scoped.CustomAuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject SessionService Session
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage.ProtectedLocalStorage ProtectedLocalStorage
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IHubContext<FtsvnHub> HubContext
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await ((CustomAuthenticationStateProvider)AuthenticationStateProvider).UpdateAuthenticationStateAsync(Session, new ActionState("logout", string.Empty));
+
+            // Chuyển hướng về trang login
+            Navigation.NavigateTo("/", true);
+        }
+    }
+}

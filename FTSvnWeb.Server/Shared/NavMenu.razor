@@ -1,0 +1,135 @@
+﻿@using System.Data
+@using System.Net.Http.Headers
+@using Main.Utilities
+@using FTSvnWeb.Server.Base
+@using FTSvnWeb.Server.Base.Scoped
+@using FTSvnWeb.Server.Base.Singleton
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@using Newtonsoft.Json
+@* @inject IServerManager ServerManager
+@inject SessionService Session
+@inject IConfiguration Configuration
+@inject NavigationManager Navigation
+@inject ProtectedLocalStorage _protectedLocalStorage *@
+@inject Microsoft.JSInterop.IJSRuntime IJSRuntime
+@inject TextKeyService tkey
+<ul id="mnl" class="side-menu">
+    @* @((MarkupString)navMenuStr) *@
+    @if (!isReady)
+    {
+        @* <p>Loading Menu...</p> *@
+    }
+    else
+    {
+        if (navMenu.Count > 0)
+        {
+            string[] menu_tag = new string[navMenu.Count];
+            int dem = 0;
+            foreach (var item1 in navMenu)
+            {
+                string tag = (item1.Value.MENU_TAG).Trim().ToUpper();
+                if (tag.Length > 0)
+                {
+                    if (Array.IndexOf(menu_tag, tag) == -1)
+                    {
+                        menu_tag[dem] = tag;
+                        string key_tag = "mnu_title_" + tag;
+                        <li tkey="@key_tag" class='side-item side-item-category mt-4'>@tkey[key_tag, tag]</li>
+                        dem++;
+                    }
+                }
+                var level2 = item1.Value.level2;
+                if (level2.Count <= 0)
+                {
+                    string key_code1 = "mnu_code_" + item1.Value.MENU_ID;
+                    string key_title1 = "mnu_title_" + item1.Value.MENU_ID;
+                    string href = string.IsNullOrEmpty((item1.Value.SEF_URL ?? string.Empty).Trim()) ? "#" : $@"/{item1.Value.SEF_URL}";
+                    <li class='slide'>
+                        <a id='@item1.Value.MENU_ID' class='side-menu__item' data-bs-toggle='slide' data-sefurl='@item1.Value.SEF_URL' href='@href'>
+                            <i class='@item1.Value.MENU_ICON sidemenu_icon'></i>
+                            <span class='side-menu__label'>
+                                <span tkey='@key_code1' class='menu-code'>@tkey[key_code1, item1.Value.MENU_CODE]</span>&nbsp;
+                                <span tkey='@key_title1' class='nav-list'>@tkey[key_title1, item1.Value.MENU_TITLE]</span>
+                            </span>
+                        </a>
+                    </li>
+                    continue;
+                }
+                else
+                {
+                    string key_code1 = "mnu_code_" + item1.Value.MENU_ID;
+                    string key_title1 = "mnu_title_" + item1.Value.MENU_ID;
+                    <li class='slide'>
+                        <a class='side-menu__item' data-bs-toggle='slide' href='#'>
+                            <i class='@item1.Value.MENU_ICON sidemenu_icon'></i>
+                            <span class='side-menu__label'>
+                                <span tkey='@key_code1' class='menu-code'>@tkey[key_code1, item1.Value.MENU_CODE]</span>&nbsp;
+                                <span tkey='@key_title1' class='nav-list'>@tkey[key_title1, item1.Value.MENU_TITLE]</span>
+                            </span>
+                            <i class='angle fa fa-angle-right'></i>
+                        </a>
+                        <ul class='slide-menu'>
+                            @foreach (var item2 in level2)
+                            {
+                                string key_title2 = "mnu_" + item2.Value.MENU_ID;
+                                var level3 = item2.Value.level3;
+                                if (level3.Count <= 0)
+                                {
+                                    <li>
+                                        <a class='slide-item' id='@item2.Value.MENU_ID' tkey='@key_title2' data-sefurl='@item2.Value.SEF_URL' href='/@item2.Value.SEF_URL'>@tkey[key_title2, item2.Value.MENU_TITLE]</a>
+                                    </li>
+                                    continue;
+                                }
+                                else
+                                {
+                                    <li class='sub-slide'>
+                                        <a class='sub-side-menu__item' data-bs-toggle='sub-slide' href='#'>
+                                            <span class='sub-side-menu__label' tkey='@key_title2'>@tkey[key_title2, item2.Value.MENU_TITLE]</span>
+                                            <i class='sub-angle fa fa-angle-right'></i>
+                                        </a>
+                                        <ul class='sub-slide-menu'>
+                                            @foreach (var item3 in level3)
+                                            {
+                                                string key_title3 = "mnu_" + item3.Value.MENU_ID;
+                                                <li>
+                                                    <a class='sub-slide-item' id='@item3.Value.MENU_ID' tkey='@key_title3' data-sefurl='@item3.Value.SEF_URL' href='/@item3.Value.SEF_URL'>
+                                                        @tkey[key_title3, item3.Value.MENU_TITLE]
+                                                    </a>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </li>
+                }
+            }
+        }
+    }
+
+</ul>
+
+@code {
+    public bool isReady = false;
+    private string navMenuStr = string.Empty;
+    private Dictionary<string, Menulevel1> navMenu = new Dictionary<string, Menulevel1>();
+
+    public async Task InitNavMenu()
+    {
+        try
+        {
+            string navMenuCompress = await IJSRuntime.InvokeAsync<string>("localStorage.getItem", "मेनू");
+            if (!string.IsNullOrEmpty(navMenuCompress))
+            {
+                navMenuStr = Functions.Decompress(navMenuCompress);
+                navMenu = JsonConvert.DeserializeObject<Dictionary<string, Menulevel1>>(navMenuStr) ?? new Dictionary<string, Menulevel1>();
+            }
+            await IJSRuntime.InvokeVoidAsync("AppUI.setPerfectScrollbar", ".app-sidebar3");
+        }
+        catch { }
+        isReady = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+}

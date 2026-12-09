@@ -1,0 +1,434 @@
+﻿@using FTSvnWeb.Server.Base.Scoped
+@using FTSvnWeb.Server.Base.Singleton
+@using FTSvnWeb.Server.Base.Utilities
+@using FTSvnWeb.Server.Pages.Portal.Hrm.Leave
+@using Main.Dtos
+@using Main.Utilities
+@using Share.Constants
+@using System.Text.Json.Serialization
+@* @using static FTSvnWeb.Server.Pages.Portal.Hrm.Leave.Apply_leaves_day *@
+<div class="Condittion col" style="padding-top:15px;">
+    <div class="row form-group mb-5px">
+        <label id="@(Id + "_lblYear")" class="col-lg-4 col-xs-12 col-12" tkey="lblYear">@tkey!["lblYear", "Năm"]</label>
+        <div class="col-lg-8 col-xs-12 col-12">
+            <AxDateTime @ref="ref_Year" Id="@(Id + "_Year")" Type="date" Format="yyyy" Start="decade" Depth="decade" @bind-Value="Value.YEAR" Is12Hour="false" OnChange="OnChangeYear" Locale="@_local" />
+        </div>
+    </div>
+    <div class="row form-group col-bn col-bb mb-5px">
+        <label id="@(Id + "_lblDataPeriod")" class="col-lg-4 col-xs-12 col-12" tkey="lblDataPeriod">@tkey!["lblDataPeriod", "Kỳ dữ liệu"]</label>
+        <div class="col-lg-8 col-xs-12">
+            <AxDropDownList @ref="ref_Period" Id="@(Id + "_Period")" AutoBind="true" OnRead="OnReadPeriod" OnChange="OnChangedPeriod"
+            TValue="int" TItem="PeriodSource"
+                            OptionLabel="@(new PeriodSource { ID = 13, QNAME = @tkey!["FORM_TO", "Từ...đến"] })"
+            @bind-Value="Value.Period" FieldText="QNAME" FieldValue="ID" style="width:100%;">
+            </AxDropDownList>
+        </div>
+    </div>
+    <div class="row form-group col-bn col-bb mb-5px">
+        <label id="@(Id + "_lblFromDate")" class="col-lg-4 col-xs-12 col-12" tkey="lblFromDate">@tkey!["lblFromDate", "Từ ngày"]</label>
+        <div class="col-lg-8 col-xs-12">
+            <AxDateTime @ref="ref_FromDate" Id="@(Id + "_FromDate")" Type="date" Format="dd/MM/yyyy" @bind-Value="Value.FROM_DATE" Is12Hour="false" Locale="@_local" OnChange="OnChangeFrom" />
+        </div>
+    </div>
+    <div class="row form-group col-bn col-bb mb-5px">
+        <label id="@(Id + "_lblToDate")" class="col-lg-4 col-xs-12 col-12" tkey="lblToDate">@tkey!["lblToDate", "Đến ngày"]</label>
+        <div class="col-lg-8 col-xs-12">
+            <AxDateTime @ref="ref_ThruDate" Id="@(Id + "_ThruDate")" Type="date" Format="dd/MM/yyyy" @bind-Value="Value.THRU_DATE" Is12Hour="false" Locale="@_local" OnChange="OnChangeThru" />
+        </div>
+    </div>
+    @ChildContent
+    <div class="row">
+        <div class="col-md-12">
+            <div class="col-bn ov-a" style="overflow: auto;">
+                @* <button id="@(Id + "_btnSearchExe")" tkey="btn_Search" data-role="button" class="k-button button-search pull-right m-t-15" @onclick="OnSearchClick">Tìm kiếm</button> *@
+                <AxButton Id="@(Id + "_btnSearch")" tkey="btn_Search" OnClick="OnSearchClick" style="float:right;min-width:100px;">@tkey!["btn_Search", "Tìm kiếm"]</AxButton>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter] public Apply_leaves_day? ParentPage { get; set; }
+    [Parameter] public string Id { get; set; } = "ax_filter"; // Tham số định danh
+    [Parameter] public ServerModel Value { get; set; } = new(); // Tham số chứa data
+    [Parameter] public bool IsPr { get; set; } = true; // Tham số định danh
+    [Parameter] public Func<ServerModel, Task>? OnSearch { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public Action? OnEnabled { get; set; }
+
+    private SystemVarService? _systemVar;
+    private int dayStart = 1;
+    private int monthStart = 1;
+    private int isFixEnd = 0;
+    private TextKeyService? tkey;
+    private AxDateTime<DateTime>? ref_Year;
+    private AxDropDownList<int, PeriodSource>? ref_Period;
+    private AxDateTime<DateTime>? ref_FromDate;
+    private AxDateTime<DateTime>? ref_ThruDate;
+    private string _local = "vi-VN";
+    private string Local
+    {
+        get => _local;
+        set => _local = CultureHelper.GetCulture(value);
+    }
+    private async Task OnSearchClick(MouseEventArgs e)
+    {
+        if (OnSearch != null)
+        {
+            // Gọi hàm được truyền từ bên ngoài vào
+            await OnSearch.Invoke(Value);
+        }
+    }
+    private Task<AxDropDownResult<PeriodSource>> OnReadPeriod(AxDropDownReadEventArgs args)
+    {
+        PeriodConfig cfg = new PeriodConfig(Value.YEAR.Year, dayStart, monthStart, isFixEnd, ParentPage?.tkey);
+        List<PeriodSource> periodSources = PeriodHelper.GetPeriodSources(cfg);
+        AxDropDownResult<PeriodSource> result = new AxDropDownResult<PeriodSource>
+            {
+                Data = periodSources,
+                Total = periodSources.Count
+            };
+        return Task.FromResult(result);
+    }
+    private async Task OnChangedPeriod(AxDropDownChangedEventArgs<int, PeriodSource> e)
+    {
+        if (e != null && e.Item != null )
+        {
+            if (e.Item.ID == null)
+            {
+                ref_Period?.SetValue(13);
+                Value.MONTH = new DateTime(Value.FROM_DATE.Year, Value.FROM_DATE.Month, dayStart);
+                ref_Year?.SetValue(new DateTime(Value.FROM_DATE.Year, Value.FROM_DATE.Month, dayStart));
+                if (ref_FromDate != null)
+                {
+                    ref_FromDate?.SetEnabled(true, true);
+                    ref_FromDate?.SetValue(Value.FROM_DATE);
+                }
+                if (ref_ThruDate != null)
+                {
+                    ref_ThruDate?.SetEnabled(true, true);
+                    ref_ThruDate?.SetValue(Value.THRU_DATE);
+                }
+            }
+            else
+            {
+                if (e.Value == 13)
+                {
+                    DateTime StartFromTo = Functions.ChangeYearSmart(DateTime.Today, Value.YEAR.Year);
+                    DateTime EndFromTo = Functions.ChangeYearSmart(DateTime.Today, Value.YEAR.Year);
+                    if (e.Item.FROM_YEAR == 1)
+                    {
+                        e.Item.FROM_DATE = StartFromTo;
+                        e.Item.THRU_DATE = EndFromTo;
+                        e.Item.GROUP = "d";
+                        e.Item.FROM_MONTH = Functions.PeriodMonth(StartFromTo, dayStart);
+                        e.Item.THRU_MONTH = Functions.PeriodMonth(EndFromTo, dayStart);
+                        e.Item.FROM_YEAR = Functions.PeriodYear(StartFromTo, dayStart);
+                        e.Item.THRU_YEAR = Functions.PeriodYear(EndFromTo, dayStart);
+                    }
+                    Value.MONTH = new DateTime(e.Item.FROM_YEAR, e.Item.FROM_MONTH, dayStart);
+                    ref_Year?.SetValue(new DateTime(e.Item.FROM_YEAR, e.Item.FROM_MONTH, dayStart));
+                    if (ref_FromDate != null)
+                    {
+                        ref_FromDate?.SetEnabled(true, true);
+                        ref_FromDate?.SetValue(e.Item.FROM_DATE);
+                    }
+                    if (ref_ThruDate != null)
+                    {
+                        ref_ThruDate?.SetEnabled(true, true);
+                        ref_ThruDate?.SetValue(e.Item.THRU_DATE);
+                    }
+
+                }
+                else
+                {
+                    Value.MONTH = new DateTime(e.Item.FROM_YEAR, e.Item.FROM_MONTH, dayStart);
+                    ref_Year?.SetValue(new DateTime(e.Item.FROM_YEAR, e.Item.FROM_MONTH, dayStart));
+                    if (ref_FromDate != null)
+                    {
+                        ref_FromDate?.SetEnabled(false, true);
+                        ref_FromDate?.SetValue(e.Item.FROM_DATE);
+                    }
+                    if (ref_ThruDate != null)
+                    {
+                        ref_ThruDate?.SetEnabled(false, true);
+                        ref_ThruDate?.SetValue(e.Item.THRU_DATE);
+                    }
+                }
+            }
+        }
+        await Task.CompletedTask;
+    }
+    private async Task OnChangeYear(AxDateTimeChangedEventArgs<DateTime> args)
+    {
+        if (ref_Period != null)
+        {
+            Value.YEAR = new DateTime(args.Value.Year, args.Value.Month, dayStart);
+            Value.MONTH = new DateTime(args.Value.Year, args.Value.Month, dayStart);
+            await ref_Period.RefreshData();
+            var item = ref_Period?.GetItem();
+            if (item != null)
+            {
+                ref_FromDate?.SetValue(item.FROM_DATE);
+                ref_ThruDate?.SetValue(item.THRU_DATE);
+            }
+        }
+    }
+    private async Task OnChangeFrom(AxDateTimeChangedEventArgs<DateTime> args)
+    {
+        await Task.CompletedTask;
+    }
+    private async Task OnChangeThru(AxDateTimeChangedEventArgs<DateTime> args)
+    {
+        await Task.CompletedTask;
+    }
+    public void SetEnabled()
+    {
+        if (Value.Period == 13)
+        {
+            ref_FromDate?.SetEnabled(true);
+            ref_ThruDate?.SetEnabled(true);
+        }
+        else
+        {
+            ref_FromDate?.SetEnabled(false);
+            ref_ThruDate?.SetEnabled(false);
+        }
+        if (OnEnabled != null)
+        {
+            OnEnabled.Invoke();
+        }        
+    }
+    // protected List<PeriodSource> GetPeriod(int year, TextKeyService? tkey)
+    // {
+    //     List<PeriodSource> periodSources = new();
+    //     Dictionary<int, PeriodItem> Items = Functions.Periodlist(year, dayStart, monthStart, isFixEnd);
+
+    //     //DateTime datecheck = DateTime.Today; Functions.PeriodEnd(DateTime.Today, dayStart);
+
+    //     year = (year >= 1900 && year <= 10000) ? year : DateTime.Today.Year;
+
+    //     DateTime firstOfYear = Items[1].DAY_START;
+    //     DateTime lastOfYear = Items[12].DAY_END;
+
+    //     string ALL_YEAR = (tkey?["ALL_YEAR", "Cả năm"] ?? string.Empty) + " " + year.ToString();
+    //     string FORM_TO = (tkey?["FORM_TO", "Từ...đến"] ?? string.Empty);
+    //     string QYI = (tkey?["QYI", "I"] ?? "I") + " " + year;
+    //     string QYII = (tkey?["QYII", "II"] ?? "II") + " " + year;
+    //     string QYIII = (tkey?["QYIII", "III"] ?? "III") + " " + year;
+    //     string QYIV = (tkey?["QYIV", "IV"] ?? "IV") + " " + year;
+    //     string F_SIX_MONTH = (tkey?["F_SIX_MONTH", "Nửa đầu năm"] ?? "Nửa đầu năm") + " " + year;
+    //     string L_SIX_MONTH = (tkey?["L_SIX_MONTH", "Nửa cuối năm"] ?? "Nửa cuối năm") + " " + year;
+
+    //     periodSources.Add(new PeriodSource { 
+    //         ID = 0, 
+    //         QNAME = ALL_YEAR, 
+    //         FROM_DATE = firstOfYear, 
+    //         THRU_DATE = lastOfYear, 
+    //         GROUP = "y", 
+    //         FROM_MONTH = 1,
+    //         FROM_YEAR = year,
+    //         THRU_MONTH = 12,
+    //         THRU_YEAR = year
+    //     });
+    //     for (int i = 1; i <= 12; i++)
+    //     {
+    //         string key = "MONTH_" + i, name = "Tháng" + i;
+    //         string qname = (ParentPage?.tkey?[key, name] ?? name) + " - " + year;
+    //         DateTime firstOfMonth = Items[i].DAY_START;
+    //         DateTime lastOfMonth = Items[i].DAY_END;
+    //         periodSources.Add(new PeriodSource { 
+    //             ID = i, QNAME = qname, FROM_DATE = firstOfMonth, THRU_DATE = lastOfMonth, GROUP = "m", 
+    //             FROM_MONTH = i,
+    //             FROM_YEAR = year,
+    //             THRU_MONTH = i,
+    //             THRU_YEAR = year
+    //         });
+    //     }
+
+    //     DateTime StartFromTo = Functions.ChangeYearSmart(DateTime.Today, year);
+    //     DateTime EndFromTo = Functions.ChangeYearSmart(DateTime.Today, year);
+    //     periodSources.Add(new PeriodSource 
+    //         { 
+    //             ID = 13, 
+    //             QNAME = FORM_TO, 
+    //             FROM_DATE = StartFromTo,
+    //             THRU_DATE = EndFromTo,
+    //             GROUP = "d",
+    //             FROM_MONTH = Functions.PeriodMonth(StartFromTo, dayStart),
+    //             FROM_YEAR = Functions.PeriodYear(StartFromTo, dayStart),
+    //             THRU_MONTH = Functions.PeriodMonth(EndFromTo, dayStart),
+    //             THRU_YEAR = Functions.PeriodYear(EndFromTo, dayStart)
+    //         }
+    //     );
+
+    //     DateTime StartQYI = Items[1].DAY_START;
+    //     DateTime EndQYI = Items[3].DAY_END;
+    //     periodSources.Add(new PeriodSource { ID = 14, QNAME = QYI, FROM_DATE = StartQYI, THRU_DATE = EndQYI, GROUP = "q",
+    //         FROM_MONTH = 1,
+    //         FROM_YEAR = year,
+    //         THRU_MONTH = 3,
+    //         THRU_YEAR = year
+    //     });
+
+    //     DateTime StartQYII = Items[4].DAY_START;
+    //     DateTime EndQYII = Items[6].DAY_END;
+    //     periodSources.Add(new PeriodSource {
+    //             ID = 15, QNAME = QYII, FROM_DATE = StartQYII, THRU_DATE = EndQYII, GROUP = "q", FROM_MONTH = 4, FROM_YEAR = year, THRU_MONTH = 6, THRU_YEAR = year
+    //         }
+    //     );
+
+    //     DateTime StartQYIII = Items[7].DAY_START;
+    //     DateTime EndQYIII = Items[9].DAY_END;
+    //     periodSources.Add(new PeriodSource { 
+    //             ID = 16, QNAME = QYIII, FROM_DATE = StartQYIII, THRU_DATE = EndQYIII, GROUP = "q", FROM_MONTH = 7, FROM_YEAR = year, THRU_MONTH = 9, THRU_YEAR = year
+    //         }
+    //     );
+
+    //     DateTime StartQYIV = Items[10].DAY_START;
+    //     DateTime EndQYIV = Items[12].DAY_END;
+    //     periodSources.Add(new PeriodSource { 
+    //             ID = 17, QNAME = QYIV, FROM_DATE = StartQYIV, THRU_DATE = EndQYIV, GROUP = "q", FROM_MONTH = 10, FROM_YEAR = year, THRU_MONTH = 12, THRU_YEAR = year
+    //         }
+    //     );
+
+    //     DateTime StartFSIX = Items[1].DAY_START;
+    //     DateTime EndFSIX = Items[6].DAY_END;
+    //     periodSources.Add(new PeriodSource 
+    //         { 
+    //             ID = 18, QNAME = F_SIX_MONTH, FROM_DATE = StartFSIX, THRU_DATE = EndFSIX, GROUP = "h", FROM_MONTH = 1, FROM_YEAR = year, THRU_MONTH = 6, THRU_YEAR = year
+    //         }
+    //     );
+
+    //     DateTime StartLSIX = Items[7].DAY_START;
+    //     DateTime EndLSIX = Items[12].DAY_END;
+    //     periodSources.Add(new PeriodSource { 
+    //             ID = 19, QNAME = L_SIX_MONTH, FROM_DATE = StartLSIX, THRU_DATE = EndLSIX, GROUP = "h", FROM_MONTH = 7, FROM_YEAR = year, THRU_MONTH = 12, THRU_YEAR = year
+    //         }
+    //     );
+    //     return periodSources;
+    // }
+    protected override void OnInitialized()
+    {
+        if (ParentPage != null)
+        {
+            _systemVar = ParentPage.systemVar;
+            if (IsPr && _systemVar?.list?.TryGetValue("DAY_START_PERIOD_PR", out var valday) == true)
+            {
+                dayStart = int.TryParse(valday?.ToString(), out var result) ? result : 1;
+            }
+            if (IsPr && _systemVar?.list?.TryGetValue("MONTH_START_PERIOD_PR", out var valmonth) == true)
+            {
+                monthStart = int.TryParse(valmonth?.ToString(), out var result) ? result : 1;
+            }
+            if (IsPr && _systemVar?.list?.TryGetValue("IS_PR_FIXDAYEND", out var valfixend) == true)
+            {
+                isFixEnd = int.TryParse(valfixend?.ToString(), out var result) ? result : 0;
+            }
+            Local = ParentPage.Session?.lang ?? "VN";
+            tkey = ParentPage.tkey;
+        }
+    }
+    public record PeriodSource
+    {
+        [JsonPropertyName("ID")] public int? ID { get; set; } = 0;
+        [JsonPropertyName("QNAME")] public string QNAME { get; set; } = string.Empty;
+        [JsonPropertyName("FROM_DATE")] public DateTime FROM_DATE { get; set; } = DateTime.MinValue;
+        [JsonPropertyName("THRU_DATE")] public DateTime THRU_DATE { get; set; } = DateTime.MinValue;
+        [JsonPropertyName("GROUP")] public string GROUP { get; set; } = string.Empty;
+        [JsonPropertyName("FROM_MONTH")] public int FROM_MONTH { get; set; } = 1;
+        [JsonPropertyName("FROM_YEAR")] public int FROM_YEAR { get; set; } = 1;
+        [JsonPropertyName("THRU_MONTH")] public int THRU_MONTH { get; set; } = 1;
+        [JsonPropertyName("THRU_YEAR")] public int THRU_YEAR { get; set; } = 1;
+    }
+
+    public class ServerModel : AxObservableObject
+    {
+        public int dayStart = 1;
+        public int monthStart = 1;
+        public int isFixEnd = 0;
+        private bool _isPr;
+        private SystemVarService? _systemVar;
+        private TextKeyService? _tkey;
+        public DateTime YEAR
+        {
+            get => GetProperty(new DateTime(DateTime.Today.Year, 1, 1));
+            set => SetProperty(new DateTime(value.Year, 1, 1));
+        }
+
+        public DateTime MONTH
+        {
+            get => GetProperty(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1));
+            set => SetProperty(new DateTime(value.Year, value.Month, 1));
+        }
+
+        public DateTime FROM_DATE
+        {
+            get => GetProperty(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1));
+            set => SetProperty(value);
+        }
+
+        public DateTime THRU_DATE
+        {
+            get => GetProperty(new DateTime(DateTime.Today.Year, DateTime.Today.Month, DateTime.DaysInMonth(DateTime.Today.Year, DateTime.Today.Month)));
+            set => SetProperty(value);
+        }
+
+        public int Period
+        {
+            get => GetProperty<int>();
+            set
+            {
+                SetProperty(value);
+            } 
+        }
+        public ServerModel()
+        {
+            _isPr = false;
+            _systemVar = null;
+            UpdateDates();
+        }
+        public ServerModel(SystemVarService? systemVar, TextKeyService? tkey, bool isPr = true)
+        {
+            _isPr = isPr;
+            _systemVar = systemVar;
+            _tkey = tkey;
+            UpdateDates();
+        }
+
+        public void UpdateDates()
+        {
+            if (_isPr && _systemVar?.list?.TryGetValue("DAY_START_PERIOD_PR", out var valday) == true)
+                dayStart = int.TryParse(valday?.ToString(), out var result) ? result : 1;
+            if (_isPr && _systemVar?.list?.TryGetValue("MONTH_START_PERIOD_PR", out var valmonth) == true)
+                monthStart = int.TryParse(valmonth?.ToString(), out var result) ? result : 1;
+            if (_isPr && _systemVar?.list?.TryGetValue("IS_PR_FIXDAYEND", out var valfixend) == true)
+                isFixEnd = int.TryParse(valfixend?.ToString(), out var result) ? result : 0;
+
+            //DateTime dateView = new DateTime(YEAR.Year, MONTH.Month, dayStart);
+            var periodView = Functions.PeriodView(DateTime.Today, dayStart,monthStart, isFixEnd);
+            MONTH = periodView.MonthView switch
+            {
+                _ when periodView.MonthView == periodView.Day_Start_Month.Month => periodView.Day_Start_Month,
+                _ when periodView.MonthView == periodView.Day_End_Month.Month => periodView.Day_End_Month,
+                _ => DateTime.Today
+            };
+            Period = periodView.MonthView;
+            FROM_DATE = periodView.Day_Start_Month;
+            THRU_DATE = periodView.Day_End_Month;
+        }
+        public void SetPeriod(int value)
+        {
+            Period = value;
+            var cfg = new PeriodConfig(YEAR.Year, dayStart, monthStart, isFixEnd);
+            List<PeriodSource> _periodSource = PeriodHelper.GetPeriodSources(cfg);
+            var item = _periodSource?.FirstOrDefault(i => i.ID == Period);
+            if (item != null)
+            {
+                FROM_DATE = item.FROM_DATE;
+                THRU_DATE = item.THRU_DATE;
+            }
+        }
+
+    }
+}

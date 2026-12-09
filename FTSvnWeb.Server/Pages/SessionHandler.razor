@@ -1,0 +1,32 @@
+﻿@page "/sessionhandler"
+@inject IHttpContextAccessor HttpContextAccessor
+@inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Http
+
+@code {
+    protected override void OnInitialized()
+    {
+        var httpContext = HttpContextAccessor.HttpContext;
+        if (httpContext != null)
+        {
+            // 💡 Lấy sessionId từ Session
+            var sessionId = httpContext.Session.GetString("SessionId");
+            sessionId = httpContext.Session.Id;
+            if (!string.IsNullOrEmpty(sessionId))
+            {
+                // Thêm cookie MỘT CÁCH ĐỒNG BỘ
+                httpContext.Response.Cookies.Append("SessionId", sessionId, new CookieOptions
+                    {
+                        Expires = DateTimeOffset.UtcNow.AddMinutes(60),
+                        Domain = "localhost:7063"
+                    });
+
+                // Xóa sessionId khỏi Session sau khi đã dùng
+                httpContext.Session.Remove("SessionId");
+            }
+        }
+
+        // Chuyển hướng đến trang chính
+        Navigation.NavigateTo("/index", forceLoad: true);
+    }
+}

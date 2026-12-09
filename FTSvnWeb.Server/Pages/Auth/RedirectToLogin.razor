@@ -1,0 +1,27 @@
+﻿@page "/authentication/login"
+@using FTSvnWeb.Server.Base.Scoped
+@inject NavigationManager Navigation
+
+@code {
+    [CascadingParameter]
+    public CustomAuthenticationStateProvider? AuthProvider { get; set; }
+    protected override void OnInitialized()
+    {
+        // if (AuthProvider != null)
+        // {
+        //     /* phân biệt loại không được xác thực: không tồn tại  hoặc không đủ quyền  */
+        //     if (AuthProvider._isExist)
+        //     {
+        //         /* _isExist = true: Có tồn tại */
+        //         if (!AuthProvider._menuAccess.IS_VIEW)
+        //         {
+        //             /* IS_VIEW = false Có tồn tại => không đủ quyền */
+        //             Navigation.NavigateTo("/index");
+        //             return;
+        //         }
+        //     }
+        // }
+        // Chuyển hướng đến trang đăng nhập khi chưa đăng nhập
+        Navigation.NavigateTo("/");
+    }
+}

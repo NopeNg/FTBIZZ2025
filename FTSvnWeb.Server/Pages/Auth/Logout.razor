@@ -1,0 +1,38 @@
+﻿@using FTSvnWeb.Server.Base
+@using FTSvnWeb.Server.Base.Hubs
+@using FTSvnWeb.Server.Base.Scoped
+@using Microsoft.AspNetCore.SignalR
+@using Microsoft.JSInterop
+@using static FTSvnWeb.Server.Base.Scoped.CustomAuthenticationStateProvider
+@inject IJSRuntime JSRuntime
+@inject SessionService Session
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject IHttpContextAccessor HttpContextAccessor
+@inject Microsoft.Extensions.Caching.Distributed.IDistributedCache Cache
+@inject Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage.ProtectedLocalStorage ProtectedLocalStorage
+@inject IHubContext<FtsvnHub> HubContext
+
+@code {
+    [Parameter]
+    public EventCallback OnLogout { get; set; }
+    public async Task HandleLogout()
+    {
+        /* Lấy dữ liệu trước khi xóa */
+        string user = await JSRuntime.InvokeAsync<string>("sessionStorage.getItem", "USER_ID") ?? "";
+        string id = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "id") ?? "";
+       
+        // Cập nhật trạng thái xác thực, xóa cache
+        await ((CustomAuthenticationStateProvider)AuthenticationStateProvider).UpdateAuthenticationStateAsync(Session, new ActionState("logout"));
+        // Cập nhật user_online
+        await JSRuntime.InvokeVoidAsync("ftsvn.invoke", "Logout", user, id);
+        // Chuyển hướng về trang login
+        Navigation.NavigateTo("/login", true);
+
+        // Gọi EventCallback để thông báo
+        if (OnLogout.HasDelegate)
+        {
+            await OnLogout.InvokeAsync();
+        }
+    }
+}

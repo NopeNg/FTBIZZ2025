@@ -1,0 +1,274 @@
+﻿@page "/menu-mobile"
+@inherits FTSvnWeb.Server.Base.ObjectBaseComponent
+@attribute [Authorize]
+@using Share.Mobile
+@using Share.Sys
+@using Share.Constants
+
+@if (_isReady)
+{
+    <PageTitle>@tkey!["tit", "title"]</PageTitle>
+
+    <div class="page-header d-flex d-block" style="margin: 5px 5px 10px 5px; min-height: 40px;">
+        <div class="page-leftheader" style="margin:0;">
+            <h4 class="page-title fs-15">
+                <span tkey="pageTitle" class="text-muted">Quản lý Mobile Menu</span>
+            </h4>
+        </div>
+    </div>
+
+    <div class="container-fluid" style="padding:0;">
+        <div class="row">
+            <div class="col-12">
+                <div class="card" style="margin-bottom:10px; box-shadow:none;">
+                    <div class="card-body" style="padding: 0;">
+                        <div style="max-width:100%; height: calc(100vh - 180px);">
+                            <AxGrid id="axGrid_mobileMenu" @ref="ref_grid" Stt="true" IsExpanded="true" editable="true"
+                                    IsCheckbox="true"
+                                    TItem="MobileMenuModel"
+                                    LoadData="LoadMobileMenu"
+                                    PageSize="20"
+                                    PageSizes="new int[] { 20, 50, 100, 200, 500 }"
+                                    Height="100%"
+                                    GridName="MOBILE_MENU"
+                                    GridSource=@GridSource
+                                    TKeyAccessor="@GetTKeyAccessor"
+                                    WidthAxGridWindow="650"
+                                    HeightAxGridWindow="580"
+                                    IdField="MENU_ID"
+                                    IdAccessor="@(item => item.MENU_ID)"
+                                    @bind-Value="row"
+                                    OnAddRow="OnGrid_AddRow"
+                                    OnEditRow="OnGrid_EditRow"
+                                    OnDeleteRow="OnGrid_DeleteRow"
+                                    Action="new GridAction {
+                                        Read = ApiRoutes.MobileMenu.Read,
+                                        AddNew = ApiRoutes.MobileMenu.AddNew,
+                                        Create = ApiRoutes.MobileMenu.Create,
+                                        Update = ApiRoutes.MobileMenu.Update,
+                                        Delete = ApiRoutes.MobileMenu.Delete,
+                                        Upsert = ApiRoutes.MobileMenu.Upsert,
+                                    }">
+
+                                <AxGridToolbar>
+                                    <AxGridToolBarTemplate Type="button" Action="Add" Visible="true">
+                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-add"></span><span tkey="btnAdd">Thêm mới</span>
+                                    </AxGridToolBarTemplate>
+                                    <AxGridToolBarTemplate Type="button" Action="Edit" Visible="true">
+                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-edit"></span><span tkey="btnEdit">Chỉnh sửa</span>
+                                    </AxGridToolBarTemplate>
+                                    <AxGridToolBarTemplate Type="button" Action="Delete" Visible="true">
+                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-delete"></span><span tkey="btnDelete">@tkey!["btnDelete", "Xóa"]</span>
+                                    </AxGridToolBarTemplate>
+                                    <AxGridToolBarTemplate Type="button" Action="OpenSearch" Visible="true">
+                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-search"></span><span tkey="btnSearch">Tìm kiếm</span>
+                                    </AxGridToolBarTemplate>
+                                    <AxGridToolBarTemplate Type="button" Action="Custom" Visible="true" OnClick="OnOpenPermission">
+                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-key"></span><span tkey="btnPermission">Phân quyền</span>
+                                    </AxGridToolBarTemplate>
+                                </AxGridToolbar>
+
+                                <AxGridWindowToolbar>
+                                    <AxButton OnClick="(e) => OnSave<MobileMenuModel>(e, ref_grid)">
+                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-save"></span><span tkey="btnSaveEdit">@tkey!["btnSaveEdit", "Cập nhật"]</span>
+                                    </AxButton>
+                                    <div class="ax-toolbar-template ax-toolbar-template-end">
+                                        <div class="dropdown d-inline">
+                                            <button class="dropdown-toggle no-arrow ax-toolbar-button ax-toolbar-more no-after" type="button" id="moreOptions" data-bs-toggle="dropdown" aria-expanded="false" style="border:none; background-color:transparent;">
+                                                <span class="ax-icon ax-icon-3dot" style="font-size: 15.6px;font-weight: bolder;">&#8942;</span>
+                                            </button>
+                                            <ul class="dropdown-menu shadow" aria-labelledby="moreOptions">
+                                                @* <li>
+                                                    <button class="dropdown-item">
+                                                        <span class="ax-icon ax-icon-16 ax-icon-color ax-icon-edit"></span> <span tkey="btnSystemVar">Biến hệ thống</span>
+                                                    </button>
+                                                </li> *@
+                                                @* Thêm các action khác ở đây *@
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </AxGridWindowToolbar>
+                                <AxGridWindowContent>
+                                    <EditForm EditContext="@((EditContext)_ctx!)" data-row-state="@model.row.State.GetHashCode()">
+                                        <AxRowContainer Row="(RowContext<MobileMenuModel>)model.row">
+                                            <div style="padding:15px;">
+                                                <div class="row">
+                                                    <div class="col-md-12 col-12 col-xs-12">
+                                                        <div class="row">
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-xs-3 bold mb-5px" tkey="MENU_ID">Mã menu</label>
+                                                                    <div class="col-lg-12 col-xs-12">
+                                                                        <AxTextBox @bind-value="row!.MENU_ID" placeholder="..." style="width:100%;"></AxTextBox>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <div class="col-lg-7 col-md-7 col-7 col-xs-7 bold mb-5px">
+                                                                        <div class="row">
+                                                                            <label class="col-lg-12 col-xs-3 bold mb-5px" tkey="MENU_CODE">Tên viết tắt</label>
+                                                                            <div class="col-lg-12 col-xs-12">
+                                                                                <AxTextBox @bind-value="row!.MENU_CODE" placeholder="..." style="width:100%;"></AxTextBox>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-lg-5 col-md-5 col-5 col-xs-5 bold mb-5px">
+                                                                        <div class="row">
+                                                                            <label tkey="IS_HOLIDAY" class="col-lg-12 col-6 bold mb-5px" style="width:100%;">Kích hoạt</label>
+                                                                            <div class="col-md-12 col-6 col-xs-6" style="text-align:center;">
+                                                                                <AxCheckBox Id="ACTIVE" Enabled=true @bind-Checked="row.ACTIVE" OnChange="@OnActiveChanged"></AxCheckBox>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-12 col-md-12 col-xs-12 col-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-md-12 col-xs-3 col-12 bold mb-5px" tkey="MENU_TITLE">Tên đầy đủ</label>
+                                                                    <div class="col-lg-12 col-md-12 col-xs-12 col-12">
+                                                                        <AxTextBox @bind-value="row!.MENU_TITLE" placeholder="..." style="width:100%;"></AxTextBox>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-lg-6 col-md-6 col-xs-12 col-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-md-12 col-xs-3 col-12 bold mb-5px" tkey="MENU_ICON">Icon</label>
+                                                                    <div class="col-lg-12 col-md-12 col-xs-12 col-12">
+                                                                        <AxTextBox @bind-value="row!.MENU_ICON" placeholder="..." style="width:100%;"></AxTextBox>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-6 col-md-6 col-xs-12 col-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-md-12 col-xs-3 col-12 bold mb-5px" tkey="MENU_COLOR">Icon</label>
+                                                                    <div class="col-lg-12 col-md-12 col-xs-12 col-12">
+                                                                        <AxTextBox @bind-value="row!.MENU_COLOR" placeholder="..." style="width:100%;"></AxTextBox>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-6 col-md-6 col-xs-12 col-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-md-12 col-xs-3 col-12 bold mb-5px" tkey="DEEP_LINK">Điều hướng App mobile</label>
+                                                                    <div class="col-lg-12 col-md-12 col-xs-12 col-12">
+                                                                        <AxTextBox @bind-value="row!.DEEP_LINK" placeholder="..." style="width:100%;"></AxTextBox>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-lg-6 col-md-6 col-xs-12 col-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label class="col-lg-12 col-xs-3 bold mb-5px" tkey="LEAVE_REASON_ID">Nhóm menu</label>
+                                                                    <div class="col-lg-12 col-xs-12">
+                                                                        <AxDropDownList @ref="ref_GROUP_ID" AutoBind="false" PageSize="10"
+                                                                                        Id="GROUP_ID"
+                                                                                        OnRead="OnReadGroup"
+                                                                                        TValue="string" TItem="MobileMenuGroupModel"
+                                                                                        OptionLabel="@(new MobileMenuGroupModel { GROUP_ID = "", GROUP_TITLE = "..." })"
+                                                                                        @bind-Value="row.GROUP_ID"
+                                                                                        FieldText="GROUP_TITLE"
+                                                                                        FieldValue="GROUP_ID"
+                                                                                        style="width:100%;">
+                                                                        </AxDropDownList>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <label class="col-md-12 col-12 col-xs-12 mb-5px"></label>
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <div class="col-md-12 col-12 col-xs-12">
+                                                                        <label tkey="PROJECT_ID" class="col-header bold" style="width:100%;">Dự án</label>
+                                                                    </div>
+                                                                    <div class="col-md-12 col-12 col-xs-12">
+                                                                        <AxDropDownList Id="PROJECT_ID" @ref="ref_PROJECT_ID"
+                                                                                        OnRead="OnReadProject"
+                                                                                        FieldValue="PROJECT_ID"
+                                                                                        FieldText="PROJECT_NAME"
+                                                                                        TValue="string" TItem="Project"
+                                                                                        OptionLabel="@(new Project { PROJECT_ID = "", PROJECT_NAME = "..." })"
+                                                                                        @bind-Value="row.PROJECT_ID"
+                                                                                        style="width:100%;">
+                                                                        </AxDropDownList>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <div class="col-md-12 col-12 col-xs-12">
+                                                                        <label tkey="MODULE_ID" class="col-header bold" style="width:100%;">Phân hệ</label>
+                                                                    </div>
+                                                                    <div class="col-md-12 col-12 col-xs-12">
+                                                                        <AxDropDownList Id="MODULE_ID" @ref="ref_MODULE_ID"
+                                                                                        OnRead="OnReadModule"
+                                                                                        FieldValue="MODULE_ID"
+                                                                                        FieldText="MODULE_NAME"
+                                                                                        TValue="string" TItem="Module"
+                                                                                        OptionLabel="@(new Module { MODULE_ID = "", MODULE_NAME = "..." })"
+                                                                                        @bind-Value="row.MODULE_ID"
+                                                                                        style="width:100%;">
+                                                                        </AxDropDownList>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <label class="col-md-12 col-12 col-xs-12 mb-5px">&nbsp;</label>
+                                                            <div class="col-md-6 col-xs-12 mb-5px">
+                                                                <div class="row">
+                                                                    <label tkey="MENU_TYPE" class="col-lg-12 col-12 bold mb-5px">Loại Cha (module) hoặc con (sub)</label>
+                                                                    <div class="col-lg-12 col-12">
+                                                                        <AxDropDownList Id="MENU_TYPE" @ref="ref_MENU_TYPE"
+                                                                                        OnRead="OnReadMenuType"
+                                                                                        FieldValue="TYPE_ID"
+                                                                                        FieldText="TYPE_NAME"
+                                                                                        TValue="string" TItem="MenuType"
+                                                                                        OptionLabel="@(new MenuType { TYPE_ID = "", TYPE_NAME = "..." })"
+                                                                                        @bind-Value="row.MENU_TYPE"
+                                                                                        style="width:100%;">
+                                                                        </AxDropDownList>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </AxRowContainer>
+                                    </EditForm>
+                                </AxGridWindowContent>
+
+                            </AxGrid>
+                            <AxWindow @ref="ref_permissionWindow" Width="900" Height="600">
+                                <AxWindowContent>
+                                    <div style="height:99.5%;">
+                                        <AxGrid id="axGrid_permission"
+                                                @ref="ref_grid_permission"
+                                                TItem="Sec_Permission_NewModel"
+                                                LoadData="LoadPermission"
+                                                PageSize="50"
+                                                Height="100%"
+                                                GridName="SEC_PERMISSION_NEW"
+                                                GridSource=@GridSource
+                                                TKeyAccessor="@GetTKeyAccessor"
+                                                IdField="PR_KEY"
+                                                IdAccessor="@(item => item.PR_KEY)"
+                                                Action="new GridAction
+                                                {
+                                                    Read = ApiRoutes.SecPermission.Read,
+                                                    AddNew = ApiRoutes.SecPermission.AddNew,
+                                                    Create = ApiRoutes.SecPermission.Create,
+                                                    Update = ApiRoutes.SecPermission.Update,
+                                                    Delete = ApiRoutes.SecPermission.Delete,
+                                                    Upsert = ApiRoutes.SecPermission.Upsert,
+                                                }">
+                                    </AxGrid>
+                                    </div>
+                                </AxWindowContent>
+                            </AxWindow>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+}

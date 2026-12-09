@@ -1,0 +1,92 @@
+{
+  "dependentFileProviders": {
+    "add": {
+      "fileToFile": {
+        "add": {
+          "Sec_App_DeviceService.cs": [
+            "ISec_App_DeviceService.cs"
+          ],
+          "Hr_Position_OrganizationService.cs": [
+            "IHr_Position_OrganizationService.cs"
+          ],
+          "Hr_Training_EmployeeService.cs": [
+            "IHr_Training_EmployeeService.cs"
+          ],
+          "Hr_Employee_StatusService.cs": [
+            "IHr_Employee_StatusService.cs"
+          ],
+          "Hr_Employee_HistoryService.cs": [
+            "IHr_Employee_HistoryService.cs"
+          ],
+          "Hr_Employee_EducationService.cs": [
+            "IHr_Employee_EducationService.cs"
+          ],
+          "Hr_Employee_HeathService.cs": [
+            "IHr_Employee_HeathService.cs"
+          ],
+          "Hr_Employee_CertificationService.cs": [
+            "IHr_Employee_CertificationService.cs"
+          ],
+          "Hr_Employee_Emergency_ContactService.cs": [
+            "IHr_Employee_Emergency_ContactService.cs"
+          ],
+          "Hr_Employee_ImagesService.cs": [
+            "IHr_Employee_ImagesService.cs"
+          ],
+          "Sec_User_Device_SessionService.cs": [
+            "ISec_User_Device_SessionService.cs"
+          ],
+          "Hr_Profile_ExitService.cs": [
+            "IHr_Profile_ExitService.cs"
+          ],
+          "Sec_UserService.cs": [
+            "ISec_UserService.cs"
+          ],
+          "MobileMenuService.cs": [
+            "IMobileMenuService.cs"
+          ],
+          "Sys_GridInfo_WebService.cs": [
+            "ISys_GridInfo_WebService.cs"
+          ],
+          "Asm_AssetService.cs": [
+            "IAsm_AssetService.cs"
+          ],
+          "Asm_MT_TicketService.cs": [
+            "IAsm_MT_TicketService.cs"
+          ],
+          "Sec_Permission_NewService.cs": [
+            "ISec_Permission_NewService.cs"
+          ],
+          "Dm_ProvincesService.cs": [
+            "IDm_ProvincesService.cs"
+          ],
+          "Dm_DistrictsService.cs": [
+            "IDm_DistrictsService.cs"
+          ],
+          "Dm_CommunesService.cs": [
+            "IDm_CommunesService.cs"
+          ],
+          "Dm_Pr_Hr_OrganizationService.cs": [
+            "IDm_Pr_Hr_OrganizationService.cs"
+          ],
+          "Hr_Project_JobService.cs": [
+            "IHr_Project_JobService.cs"
+          ],
+          "Dm_JobService.cs": [
+            "IDm_JobService.cs"
+          ],
+          "Dm_Address_VersionService.cs": [
+            "IDm_Address_VersionService.cs"
+          ],
+          "Hr_Employee_ContractService.cs": [
+            "IHr_Employee_ContractService.cs"
+          ],
+          "Dm_Hr_Leave_ReasonService.cs": [ "IDm_Hr_Leave_ReasonService.cs" ],
+          "Hr_Time_Checkinout_MapService.cs": [ "IHr_Time_Checkinout_MapService.cs" ],
+          "Hr_Employee_Leave_AboutService.cs": [ "IHr_Employee_Leave_AboutService.cs" ],
+          "Hr_Time_Work_V4Service.cs": [ "IHr_Time_Work_V4Service.cs" ]
+        }
+      }
+    }
+  }
+}

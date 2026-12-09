@@ -1,0 +1,1049 @@
+﻿@page "/"
+@page "/login"
+@layout LoginLayout
+@using System.ComponentModel.DataAnnotations
+@using System.Text.Json
+@using System.Web
+@using FTSvnWeb.Server.Base
+@using FTSvnWeb.Server.Base.Scoped
+@using FTSvnWeb.Server.Base.Singleton
+@using FTSvnWeb.Server.Models.Account
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.Extensions.Caching.Distributed
+@using Microsoft.JSInterop
+@using Share.Auth
+@using Share.Constants
+@using static FTSvnWeb.Server.Base.HttpService
+@* @using static FTSvnWeb.Server.Base.Singleton.UserData *@
+@using static FTSvnWeb.Server.Base.Scoped.CustomAuthenticationStateProvider
+@inject Microsoft.JSInterop.IJSRuntime IJSRuntime
+@inject HttpService Http
+@inject IConfiguration Configuration
+@inject NavigationManager Navigation
+@inject IHttpContextAccessor HttpContextAccessor
+@inject SessionService Session
+@inject IServerManager ServerManager
+@inject SystemVarService systemVar
+@inject LanguageService languageService
+@* @inject FTSMain ftsMain *@
+@* @inject AuthenticationStateProvider AuthenticationStateProvider *@
+@inject Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage.ProtectedLocalStorage _protectedLocalStorage
+@inject PersistentComponentState state
+@inject TextKeyService tkey
+@inject CustomAuthenticationStateProvider AuthProvider
+@inject JsInteropBridge JsBridge
+
+@* @inject Microsoft.Extensions.Caching.Distributed.IDistributedCache Cache *@
+<PageTitle>Login</PageTitle>
+
+<script type="text/javascript">
+    //sessionStorage.RawUrl = "@RawUrl";
+    window.is_remember = @JsonSerializer.Serialize(is_remember)
+    window.isgoogle2FA = @JsonSerializer.Serialize(isgoogle2FA)
+    sessionStorage.setItem("isForgotMailToAdmin", @isForgotMailToAdmin);
+</script>
+<style>
+    .otp-container {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .otp-box {
+        width: 50px;
+        height: 60px;
+        border: 1px solid #dcdcdc;
+        border-radius: 12px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: 600;
+        outline: none;
+        transition: .2s;
+    }
+
+        .otp-box:focus {
+            border-color: #e7b220;
+            box-shadow: 0 0 0 3px rgba(231,178,32,.15);
+        }
+
+    .otp-timer {
+        color: #e7b220;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .card {
+        border-radius: 20px;
+    }
+</style>
+<div class="page login-bg1" style="--bgcolor:rgba(6,10,48,.85);">
+    <div class="page-single">
+        <div class="container">
+            <div class="row">
+                @if(onPasswordPassed == 0)
+                {
+                    <div id="formLogin" class="col-md-5 p-md-0">
+                        <div class="card p-5">
+                            <div class="ps-4 pt-4 pb-2">
+                                <a class="header-brand" href="javascript:void('')">
+                                    <img src="" class="header-brand-img custom-logo logo-login" alt="Logo">
+                                    <img src="" class="header-brand-img custom-logo-dark logo-login" alt="Logo">
+                                </a>
+                            </div>
+                            <div class="p-5 pt-0">
+                                <h1 class="mb-2" tkey="lbl_Login" title="lbl_Login">@tkey["lbl_Login", "Login"]</h1>
+                                <p class="text-muted" tkey="lbl_Sign_in_to_account" title="lbl_Sign_in_to_account">@tkey["lbl_Login", "Sign In to your account"]</p>
+                            </div>
+                            <EditForm id="login" name="login" class="card-body pt-3" Model="@loginModel" OnValidSubmit="HandleLogin">
+                                <div class="overflow-auto" style="margin-bottom: 10px; margin-top: -20px;">
+                                    @if (is_MS == true)
+                                    {
+                                        //string href_MS = (Request.IsAuthenticated) ? "/Login/LoginOutlookMail" : "/Login/AuthOutlookMail";
+                                        <a class="cls-bt-signin" href="@href_MS" title="outlook Mail" style="margin-right:10px;">
+                                            <svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="25px" height="25px" viewBox="150 130 250 250">
+                                                <rect x="150" y="129" width="122" height="122" fill="#F35325" />
+                                                <rect x="284" y="129" width="122" height="122" fill="#81BC06" />
+                                                <rect x="150" y="263" width="122" height="122" fill="#05A6F0" />
+                                                <rect x="284" y="263" width="122" height="122" fill="#FFBA08" />
+                                            </svg>
+                                        </a>
+                                    }
+                                    @if (is_Zoho == true)
+                                    {
+                                        <a class="cls-bt-signin" href="/Login/LoginYohoMail" title="Zoho Mail" style="margin-right:10px;">
+                                            <img src="../Graphics/icon_Zoho_Mail.png" style="height:25px;" />
+                                        </a>
+                                    }
+                                    @if (is_google == true)
+                                    {
+                                        <a class="g-signin2" data-onsuccess="onSuccess" onclick="click_google()" style="margin-right:10px;">
+                                            <img src="../Graphics/icon_google.png" style="height:28px;" />
+                                        </a>
+                                    }
+                                </div>
+                                <DataAnnotationsValidator />
+                                <div class="form-group">
+                                    <label class="form-label" tkey="lbl_enter_account" title="lbl_enter_account">Enter account</label>
+                                    @* <input id="txtuserid" title="pla_user" class="form-control" placeholder="username" type="email"> *@
+                                    <InputText id="txtuserid" title="pla_user" class="form-control" placeholder="username" @bind-Value="loginModel.Username" />
+                                    <ValidationMessage For="@(() => loginModel.Username)" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" tkey="lbl_enter_password" title="lbl_enter_password">Password</label>
+                                    @*  <input id="txtpassword" title="pla_password" class="form-control" placeholder="password" type="password"> *@
+                                    <InputText id="txtpassword" title="pla_password" class="form-control" placeholder="password" type="password" @bind-Value="loginModel.Password" />
+                                    <ValidationMessage For="@(() => loginModel.Password)" />
+                                </div>
+
+                                <div class="form-group" style="display:flex;">
+                                    <select name="language" id="laguage" @bind="SelectedLanguageCode" style="border:none; margin-left:-3px;">
+                                        @{
+                                            if (_selectedLanguageCode != string.Empty)
+                                            {
+                                                if (languageService.LanguageList != null)
+                                                {
+                                                    string[] LanguageList = languageService.LanguageList.Split(',');
+                                                    foreach (string lang in LanguageList)
+                                                    {
+                                                        string fullLang = lang;
+                                                        string tkeylang = "lbl_lang_" + lang;
+                                                        if (lang == "VN") { fullLang = "Vietnamese (vn)"; }
+                                                        else if (lang == "EN") { fullLang = "English (en)"; }
+                                                        else if (lang == "JP") { fullLang = "Japanese (jp)"; }
+                                                        else if (lang == "CN") { fullLang = "Chinese (cn)"; }
+                                                        else if (lang == "KR") { fullLang = "Korean (kr)"; }
+                                                        if (lang == _selectedLanguageCode)
+                                                        {
+                                                            <option tkey="@tkeylang" value="@lang" selected>@fullLang</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option tkey="@tkeylang" value="@lang">@fullLang</option>
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                        }
+
+                                    </select>
+                                    @if (is_remember == true)
+                                    {
+                                        <label class="custom-control custom-checkbox" style="display: flex;margin-left:auto">
+                                            <input id="chkremember" type="checkbox" class="custom-control-input" name="example-checkbox1" value="false">
+                                            <span class="custom-control-label" tkey="lbl_RememberMe">Remeber me</span>
+                                        </label>
+                                    }
+                                    @*style = "display: none"*@
+                                </div>
+                                @if (FtsvnCustomer == "KV3")
+                                {
+
+                                    <input id="txtCheckLogin" value="" style="display: none">
+                                    <div class="row mb-5px">
+                                        <div class="col-md-12 col-12" style="display: flex; justify-content: center; ">
+                                            <ul id="TYPE_LOGIN"></ul>
+                                        </div>
+                                    </div>
+                                    <div class="submit">
+                                        <a id="btnSignIn" tkey="btn_signin" title="btn_signin" class="btn btn-primary btn-block" href='javascript:void("Login")'>Login</a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    if (isCheckDomain)
+                                    {
+                                        <div class="row">
+                                            <div class="submit col-12 col-md-6">
+                                                <a id="btnSignIn" tkey="btn_signin" title="btn_signin" class="btn btn-primary btn-block" href='javascript:void("Login")'>Login Domain</a>
+                                            </div>
+                                            <button id="btnSignInNoDomain" tkey="btn_signinFTSVN" title="btn_signinFTSVN" class="btn btn-outline-secondary col-12 col-md-6" type="button">Login FTSVN</button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="submit">
+                                            <button @* id="btnSignIn" *@ type="submit" tkey="btn_signin" title="btn_signin" class="btn btn-primary btn-block">Login</button>
+                                        </div>
+                                    }
+                                }
+
+                                <div class="text-center mt-3">
+                                    @{
+                                        if (isShowForgetPasswork)
+                                        {
+                                            <p class="mb-2"><a id="btnForgot" tkey="btn_forgot_password" title="btn_forgot_password" href='javascript:void("Forgot Password")'>Forgot Password?</a></p>
+                                        }
+                                    }
+                                    <p class="text-dark mb-0" style="display:none;">Don't have account?<a class="text-primary ms-1" href="#">Register</a></p>
+
+                                    @if (!string.IsNullOrEmpty(errorMessage))
+                                    {
+                                        <p id="lblMessage" class="mb-0" style="color: Red;">@errorMessage</p>
+                                    }
+                                </div>
+
+                            </EditForm>
+                            <span id="ncc_flag" tkey="NCC_SHOW" style="display:none;">0</span>
+                            <div id="lbl_NCC" style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem;">
+                                <p style="color: #888888; font-size: 12px; margin: 0;" tkey="lbl_Avani"></p>
+                                <p style="color: #888888; font-size: 12px; margin: 0;" tkey="lbl_Years">@year</p>
+                            </div>
+
+                            <div class="card-body border-top-0 pb-6 pt-2" style="display:none;">
+                                <div class="text-center">
+                                    <span class="avatar brround me-3 bg-primary-transparent text-primary"><i class="ri-facebook-line"></i></span>
+                                    <span class="avatar brround me-3 bg-primary-transparent text-primary"><i class="ri-instagram-line"></i></span>
+                                    <span class="avatar brround me-3 bg-primary-transparent text-primary"><i class="ri-twitter-line"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if(onSmartOtp == 1)
+                {
+                    <div id="frmAuthOTP" class="col-md-5 p-md-0">
+                        <div class="card border-0 shadow-sm otp-card">
+
+                            <!-- Logo -->
+                            <div class="text-center mb-4">
+                                <img src="logo.png"
+                                     class="logo-login"
+                                     alt="Logo">
+                            </div>
+
+                            <!-- Title -->
+                            <div class="text-center mb-4">
+                                <h4 class="fw-bold mb-2">
+                                    Two-Factor Authentication
+                                </h4>
+
+                                <p class="text-muted mb-0">
+                                    Enter the 6-digit verification code sent to your device.
+                                </p>
+                            </div>
+
+                            <!-- OTP -->
+                            <div class="otp-container mb-4">
+                                <input class="otp-box" maxlength="1" />
+                                <input class="otp-box" maxlength="1" />
+                                <input class="otp-box" maxlength="1" />
+                                <input class="otp-box" maxlength="1" />
+                                <input class="otp-box" maxlength="1" />
+                                <input class="otp-box" maxlength="1" />
+                            </div>
+
+                            <!-- Timer -->
+                            <div class="text-center mb-3">
+                                <span class="otp-timer">
+                                    Code expires in
+                                    <span id="Timer">01:00</span>
+                                </span>
+                            </div>
+
+                            <!-- Error Message -->
+                            <div class="text-center mb-3">
+                                <span id="lblMessageStt" class="text-danger"></span>
+                            </div>
+
+                            <!-- Verify -->
+                            <button id="btnVerify"
+                                    type="button"
+                                    class="btn btn-warning w-100 mb-3">
+                                Verify
+                            </button>
+
+                            <!-- Resend -->
+                            <div class="text-center mb-3">
+                                <a href="javascript:void(0)"
+                                   id="resendOtp">
+                                    Resend code
+                                </a>
+                            </div>
+
+                            <!-- Back -->
+                            <div class="text-center">
+                                <button id="Previous"
+                                        type="button"
+                                        class="btn btn-link text-decoration-none">
+                                    ← Back
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                    <style>
+                        .otp-card {
+                            padding: 40px;
+                            border-radius: 20px;
+                        }
+                        .logo-login {
+                            max-width: 220px;
+                            width: 70%;
+                        }
+                        .otp-container {
+                            display: flex;
+                            justify-content: center;
+                            gap: 10px;
+                        }
+                        .otp-box {
+                            width: 50px;
+                            height: 60px;
+                            border: 1px solid #ddd;
+                            border-radius: 12px;
+                            text-align: center;
+                            font-size: 24px;
+                            font-weight: 600;
+                            outline: none;
+                            transition: .2s;
+                        }
+                        .otp-box:focus {
+                            border-color: #e7b220;
+                            box-shadow: 0 0 0 3px rgba(231,178,32,.15);
+                        }
+                        .otp-timer {
+                            color: #666;
+                            font-weight: 600;
+                        }
+
+                        #Timer {
+                            color: #e7b220;
+                            font-weight: 700;
+                        }
+
+                        #resendOtp {
+                            text-decoration: none;
+                        }
+                        #resendOtp.disabled {
+                            pointer-events: none;
+                            opacity: .5;
+                            cursor: default;
+                        }
+                    </style>
+                    <script>
+                        function startCountdown(seconds) {
+                            const timerElement = document.getElementById("Timer");
+                            if (window.otpTimer) {
+                                clearInterval(window.otpTimer);
+                            }
+
+                            let remaining = seconds;
+
+                            updateTimer();
+
+                            window.otpTimer = setInterval(() => {
+
+                                remaining--;
+
+                                if (remaining <= 0) {
+
+                                    clearInterval(window.otpTimer);
+
+                                    timerElement.textContent = "Expired";
+
+                                    // TODO:
+                                    // disable Verify
+                                    // show Resend
+                                    return;
+                                }
+
+                                updateTimer();
+
+                            }, 1000);
+
+                            function updateTimer() {
+
+                                const minutes = Math.floor(remaining / 60);
+                                const seconds = remaining % 60;
+
+                                timerElement.textContent =
+                                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                            }
+                        }
+                        
+                    </script>
+                }
+
+                <div id="frmOTP" class="col-md-5 p-md-0" style="display:none;">
+                    <div class="card p-5">
+                        <div class="ps-4 pt-4 pb-2">
+                            <a class="header-brand" href="javascript:void('logo')">
+                                <img src="" class="header-brand-img custom-logo logo-login" alt="Logo" style="width:70%; display:block; margin:0 auto;">
+                            </a>
+                        </div>
+                        <div id="Timer" style="text-align: center"> 0s </div>
+                        <form class="card-body pt-3" id="otp" name="otp">
+
+                            <div class="form-group">
+                                <input id="inputOTP" type="text"
+                                class="form-control text-box"
+                                placeholder="_ _ _ _ _ _"
+                                style="border:none;text-align: center; font-size: 35px;" />
+                            </div>
+                            <div class="text-center mt-3">
+                                <p id="lblMessageStt" class="mb-0" style="color: Red;"></p>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-5 col-xs-5">
+                                    <button tkey="Previous" id="Previous" type="button" class="btn pull-left w90" style="background-color:#e7b220;">Previous</button>
+                                </div>
+                                <div class="col-md-2 col-xs-2">
+                                    <button type="button" id="refresh" class="btn w-100p"><span class="k-icon k-i-refresh"></span></button>
+                                </div>
+                                <div class="col-md-5 col-xs-5">
+                                    <button tkey="Verify" id="btnVerify" type="button" class="btn pull-right w90" style="background-color:#e7b220;">Verify</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div id="frmSendAdmin" class="col-md-5 p-md-0" style="display:none;">
+                    <div class="card p-5">
+                        <div class="ps-4 pt-4 pb-2">
+                            <a class="header-brand" href="javascript:void('logo')">
+                                <img src="" class="header-brand-img custom-logo logo-login" alt="Logo" />
+                            </a>
+                        </div>
+                        <div class="" style="padding:24px 24px 0 24px;">
+                            <h4 class="mb-2" tkey="lbl_ResetPassword" title="lbl_ResetPassword">Reset Password?</h4>
+                            <p class="text-muted" tkey="lbl_Endter_Username_to_reset" title="lbl_Endter_Username_to_reset">Enter username to reset account</p>
+                            <p id="lblMessageAdmin" class="mb-0" style="color: Red;"></p>
+                        </div>
+                        <form class="card-body pt-3">
+                            <div class="form-group">
+                                <input id="txt_SendUserID" type="text" title="pla_user" class="form-control" placeholder="Username">
+                            </div>
+                            <div class="submit">
+                                <a id="btnRequestPass" tkey="btn_requestpass" title="btn_requestpass" class="btn btn-primary btn-block" href='javascript:void("RequestPassword")'>Send Email</a>
+                            </div>
+                            <div class="text-center mt-3">
+                                <p class="mb-2"><a id="btnGoBack" tkey="btnGoBack" title="btnGoBack" href='javascript:void("Forgot Password")'>Go back to login</a></p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div id="frmcapcha" class="col-md-5 p-md-0" style="display:none">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="slidercaptcha card">
+                                <div class="card-header">
+                                    <span>Complete the security check</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="captcha"></div>
+                                </div>
+                                <div class="lblthongbao">
+                                    <label id="lblMessageCapcha" style="color: Red;"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="frmAuth2FA" class="col-md-5 p-md-0" style="display:none;">
+                    <div class="card p-5">
+                        <div class="accordion accordion-flush" id="accordionAuth2FA">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="flush-headingOne">
+                                    <button tkey="btnflush_SetupGAuth" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
+                                        Bước 1: Cài đặt ứng dụng Google Authenticator
+                                    </button>
+                                </h2>
+                                <div id="flush-collapseOne" class="accordion-collapse collapse show" aria-labelledby="flush-headingOne" data-bs-parent="#accordionAuth2FA">
+                                    <div class="accordion-body">
+                                        &nbsp;&nbsp;&nbsp;&nbsp;
+                                        <input type="radio" id="radio_Android" name="radioQRAndroidIOS" value="androi" checked style="width:16px;height:16px;">
+                                        <label for="radio_Android" style="font-size:16px;margin:0;" tkey="lbl_SetupGAuthAndroid">Android</label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                        <input type="radio" id="radio_IOS" name="radioQRAndroidIOS" value="ios" style="width:16px;height:16px;">
+                                        <label for="radio_IOS" style="font-size:16px;margin:0;" tkey="lbl_SetupGAuthIOS">IOS</label><br>
+                                        <div id="androi" style="display: flex;">
+                                            <img style="width:150px;height:150px;" src="data:image/png;base64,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" />
+                                            <div>
+                                                <h4 class="mb-2" tkey="lbl_SetupGAuthAndroid" title="lbl_SetupGAuthAndroid" style="margin-top:15px;">Android</h4>
+                                                <p class="text-muted" tkey="lbl_QR_To_GAuthAndroid" title="lbl_QR_To_GAuthAndroid">Quét mã QR Code để cài đặt ứng dụng Google Authenticator trên Google Store</p>
+                                            </div>
+                                        </div>
+                                        <div id="ios" style="display:none;">
+                                            <img style="width:150px;height:150px;" src="data:image/png;base64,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" />
+                                            <div>
+                                                <h4 class="mb-2" tkey="lbl_SetupGAuthIOS" title="lbl_SetupGAuthIOS" style="margin-top:15px;">IOS</h4>
+                                                <p class="text-muted" tkey="lbl_QR_To_GAuthAndroid" title="lbl_QR_To_GAuthAndroid">Quét mã QR Code để cài đặt ứng dụng Google Authenticator trên Apple Store</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="flush-headingTwo">
+                                    <button tkey="btnflush_SetupQRCode" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
+                                        Bước 2: Quét mã QR để thiết lập tài khoản
+                                    </button>
+                                </h2>
+                                <div id="flush-collapseTwo" class="accordion-collapse collapse" aria-labelledby="flush-headingTwo" data-bs-parent="#accordionAuth2FA">
+                                    <div class="accordion-body">
+                                        <div style="display: flex;">
+                                            <img id="imgAuth2FA" src="" class="header-brand-img" alt="QR Code Setup" style="width:150px; height:150px;" />
+                                            <div>
+                                                <h4 class="mb-2" tkey="lbl_QR_SetupAccount" title="lbl_QR_SetupAccount" style="margin-top:15px;">Quét mã tài khoản</h4>
+                                                <p class="text-muted" tkey="lbl_QR_SetupTitle" title="lbl_QR_SetupTitle" style=" margin-bottom: 8px;">Mở ứng dụng Google Authenticator và thực hiện quét mã QR lần đầu để thiết lập tài khoản đăng nhập</p>
+                                                <a class="btn btn-light btn-copyqr" data-copyqr="qr_Account" style="padding:4px 8px;">
+                                                    <i class="fa fa-user" aria-hidden="true"></i>&nbsp;<input id="qr_Account" type="text" style="border: none; background-color: transparent;width:90px;" />
+                                                </a>
+                                                <a class="btn btn-light btn-copyqr" data-copyqr="qr_ManualEntryKey" style="padding:4px 8px;">
+                                                    <i class="fa fa-key" aria-hidden="true"></i>&nbsp;<input id="qr_ManualEntryKey" type="text" style="border: none; background-color: transparent;width:90px;" />
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="" style="padding:0px 24px 0 24px;">
+                            <h4 class="mb-2" tkey="lbl_VerifyAuth2FA" title="lbl_VerifyAuth2FA">Xác thực</h4>
+                            <p class="text-muted" tkey="lbl_Endter_Pin_Auth" title="lbl_Endter_Pin_Auth">Nhập mã PIN nhân được trên điện thoại để đăng nhập</p>
+                            <p id="lblMessageAuth2FA" class="mb-0" style="color: Red;"></p>
+                        </div>
+                        <form class="card-body pt-3">
+                            <div class="form-group">
+                                <input id="txtCodeDigit" type="text" title="pla_CodeDigit" class="form-control" maxlength="6">
+                            </div>
+                            <div class="text-center mt-3">
+                                <p class="mb-2"><a id="btnVerifyAuth2FA" tkey="btnVerifyAuth2FA" class="btn btn-primary btn-block" href='javascript:void("VerifyAuth2FA")'>Xác minh đăng nhập</a></p>
+                            </div>
+                            <div class="text-center mt-3">
+                                <p class="mb-2">
+                                    <a href="/tutorial#GoogleAuth2FA" target="_blank" style="color:royalblue; margin-bottom:10px;">
+                                        <i class="fa fa-question-circle"></i>&nbsp;
+                                        <span tkey="lbl_tutorialdetail">Hướng dẫn chi tiết</span>
+                                    </a>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="div-customize">
+        <button id="btnLoginCustomize" class="btn-Customize fs-13"> <i class="fa fa-cog fs-15"></i>&nbsp;&nbsp;Customize</button>
+        <div id="dialog_Customize" class="modal fade">
+            <div class="modal-dialog modal-dialog-centered modal-650">
+                <div class="modal-content">
+                    <div class="modal-header" style="border:none;">
+                        <h5 class="modal-title">Customize Dashboard</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="padding:10px;font-weight: normal; font-size:18px;">x</button>
+                    </div>
+                    <div class="modal-body p-0" style="height:250px;">
+                        <div class="d-flex align-items-start">
+                            <div class="nav flex-column nav-pills me-3" id="customize-pills-tab" role="tablist" aria-orientation="vertical">
+                                <div id="customize-active" class="active-b-logo-tab"></div>
+                                <button class="nav-link active btn_tabpill" id="b-logo-tab" data-bs-toggle="pill" data-bs-target="#tab-pills-logo">
+                                    <span class="span_txt">Logo & Icon Website</span>
+                                </button>
+                                <button class="nav-link btn_tabpill" id="b-bg-tab" data-bs-toggle="pill" data-bs-target="#tab-pills-bg">
+                                    <span class="span_txt">Background Image</span>
+                                </button>
+                                <button class="nav-link btn_tabpill" id="b-lang-tab" data-bs-toggle="pill" data-bs-target="#tab-pills-lang">
+                                    <span class="span_txt">Translation</span>
+                                </button>
+                            </div>
+                            <div class="tab-content" id="v-pills-tabContent" style="padding: 0 20px 0 0; width:100%;">
+                                <div class="tab-pane fade show active" id="tab-pills-logo" role="tabpanel">
+                                    <div class="pr-3">
+                                        <div class="div-bgimg-txt">
+                                            <span class="span-bgimg-txt">Icon (favicon) on this site</span>
+                                            <div class="div-bgimg-control">
+                                                <a class="switch-trigger active-logo-icon p-0"
+                                                style="height: 100%;display: flex;align-items: center;justify-content: center; margin-right:15px;">
+                                                    <img id="preview-logo-icon" src="" style="height: 48px; width: 48px;">
+                                                </a>
+                                                <a class="btn btn-primary"
+                                                onclick="document.getElementById('logo-icon').click()"
+                                                style="border: 0; background: linear-gradient(93.83deg, rgb(251, 84, 43) -3.53%, rgb(202, 59, 178) 110.11%) 0% 0% / 100% repeat rgb(255, 255, 255); ">
+                                                    <i class="fa fa-picture-o"></i>
+                                                </a>
+                                                <input id="logo-icon" class="d-none" type="file" accept="image/*" />
+                                            </div>
+                                        </div>
+                                        <div class="div-bgimg-txt">
+                                            <span class="span-bgimg-txt">Upload logo company on this site</span>
+                                            <div class="div-bgimg-control">
+                                                <a class="btn btn-primary"
+                                                onclick="document.getElementById('logo-login').click()"
+                                                style="border: 0; background: linear-gradient(93.83deg, rgb(251, 84, 43) -3.53%, rgb(202, 59, 178) 110.11%) 0% 0% / 100% repeat rgb(255, 255, 255); ">
+                                                    <i class="fa fa-picture-o"></i>
+                                                </a>
+                                                <input id="logo-login" class="d-none" type="file" accept="image/*" />
+                                            </div>
+                                            <a class="switch-trigger active-logo-login p-0"
+                                            style="height: 100%;display: flex;align-items: center;justify-content: center;">
+                                                <img id="preview-logo-login" src="" style="height: 44px; width: 140px;">
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="tab-pills-bg" role="tabpanel">
+                                    <div class="pr-3">
+                                        <div class="div-bgimg-txt">
+                                            <span class="span-bgimg-txt">Background color rgba</span>
+                                            <div class="div-bgimg-control">
+                                                <input id="bg-color-login" type="color" value="#060A30" style="border: 0;padding: 0;width:39.42px; margin-right:15px;" />
+                                                <input id="bg-alpha-login" style="width:180px;" type="range" min="0" max="1" value="0.85" step="0.05" />
+                                            </div>
+                                        </div>
+                                        <div class="div-bgimg-txt">
+                                            <span class="span-bgimg-txt">Backdrop filter on this site</span>
+                                            <div class="div-bgimg-control">
+                                                <input id="bg-bdfilter-login" style="width:180px;" type="range" min="0" max="100" value="0" step="1" />
+                                            </div>
+                                        </div>
+                                        <div class="div-bgimg-txt">
+                                            <span class="span-bgimg-txt">Change background image</span>
+                                            <div class="div-bgimg-control">
+                                                <a class="btn btn-primary"
+                                                onclick="document.getElementById('bg-img-login').click()"
+                                                style="border: 0; background: linear-gradient(93.83deg, rgb(251, 84, 43) -3.53%, rgb(202, 59, 178) 110.11%) 0% 0% / 100% repeat rgb(255, 255, 255); ">
+                                                    <i class="fa fa-picture-o"></i>
+                                                </a>
+                                                <input id="bg-img-login" class="d-none" type="file" accept="image/*" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="tab-pills-lang" class="tab-pane fade" role="tabpanel">
+                                    <div class="pr-3">
+                                        <div class="div-bgimg-txt">
+                                            <span class="span-bgimg-txt">Translate to current language</span>
+                                            <div class="div-bgimg-control">
+                                                <a class="btn btn-primary" onclick="Translate();"
+                                                style="border: 0; background: linear-gradient(93.83deg, rgb(251, 84, 43) -3.53%, rgb(202, 59, 178) 110.11%) 0% 0% / 100% repeat rgb(255, 255, 255); ">
+                                                    <i class="fa fa-picture-o"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<label id="pla_user" tkey="pla_user" style="display:none;">Username</label>
+<label id="pla_password" tkey="pla_password" style="display:none;">Password</label>
+<label id="err_1" tkey="err_1" style="display:none;">Bạn chưa nhập tên hoặc mật khẩu đăng nhập!</label>
+<label id="err_2" tkey="err_2" style="display:none;">Tên đăng nhập hoặc mật khẩu không đúng!</label>
+<label id="err_3" tkey="err_3" style="display:none;">Vui lòng nhập tên tài khoản!</label>
+<label id="MSG_USER_PASS_NOT_EMPTY" tkey="MSG_USER_PASS_NOT_EMPTY" style="display:none;">Bạn chưa nhập tên hoặc mật khẩu đăng nhập!</label>
+<label id="MSG_LOGIN_FAILED" tkey="MSG_LOGIN_FAILED" style="display:none;">Tên đăng nhập hoặc mật khẩu không đúng</label>
+<label id="MSG_USER_NOT_FOUND" tkey="MSG_USER_NOT_FOUND" style="display:none;">Không tìm thấy tài khoản</label>
+<label id="MSG_SAMAccountName_NOT_FOUND" tkey="MSG_SAMAccountName_NOT_FOUND" style="display:none;">Không tìm thấy SAMAccountName</label>
+<label id="MSG_SERVER_NOT_CONNECTED" tkey="MSG_SERVER_NOT_CONNECTED" style="display:none;">Không kết nối được domain server</label>
+<label id="MSG_UserNamePass_Incorrect" tkey="MSG_UserNamePass_Incorrect" style="display:none;">Tên đăng nhập hoặc mât khẩu không đúng</label>
+<label id="msg_MessageCapcha" tkey="msg_MessageCapcha" style="display:none;">Mã capcha còn số lần:</label>
+<label id="err_Captcha" tkey="err_Captcha" style="display:none;">Mã capcha sai quá lần nhập:</label>
+<label id="msg_KhongHoTroDN" tkey="msg_KhongHoTroDN" style="display:none;">Không hỗ trợ đăng nhập trên thiết bị này!</label>
+<label id="msg_ex_0" tkey="msg_ex_0" style="display:none;">Key được chấp nhập</label>
+<label id="msg_ex_1" tkey="msg_ex_1" style="display:none;">Tài khoản chưa được kích hoạt, liên hệ admin</label>
+<label id="msg_ex_2" tkey="msg_ex_2" style="display:none;">Bạn có muốn thêm thiết bị này làm mặc định không?</label>
+<label id="msg_ex_3" tkey="msg_ex_3" style="display:none;">Số lương thiết bị vượt quá giới hạn cho phép</label>
+<label id="msg_checkEmail" tkey="msg_checkEmail" style="display:none;">Kiểm tra email và liên hệ admin để kích hoạt tài khoản</label>
+<label id="MSG_AUTH2FA_INVALID" tkey="MSG_AUTH2FA_INVALID" style="display:none;">Sai mã Pin hoặc mã hết hạn.</label>
+<label class="cls-job" id="MSG_INVALD_EMAIL_SUBJECT" tkey="MSG_INVALD_EMAIL_SUBJECT" style="display:none;">Chưa cấu hình tiêu đề mail</label>
+<label class="cls-job" id="MSG_INVALD_EMAIL_CONTENT" tkey="MSG_INVALD_EMAIL_CONTENT" style="display:none;">Chưa cấu hình nội dung email</label>
+
+<label id="Login_Email" tkey="lbl_Login_Email" style="display:none;">Đăng nhập bằng Email</label>
+<label id="Login_ID" tkey="lbl_Login_ID" style="display:none;">Đăng nhập khác</label>
+<script type="module" src="/libs/base/sign-in.js"></script>
+@code {
+    private bool _isReady = false;
+    private DotNetObjectReference<JsInteropBridge>? _jsBridge;
+    private LoginModel loginModel = new();
+    private string errorMessage = string.Empty;
+    // private class LoginModel
+    // {
+    //     [Required(ErrorMessage = "Vui lòng nhập tên người dùng")]
+    //     public string Username { get; set; } = string.Empty;
+
+    //     [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
+    //     public string Password { get; set; } = string.Empty;
+    // }
+    // 2. KHAI BÁO BACKING FIELD (Biến lưu trữ giá trị)
+    private string _selectedLanguageCode = string.Empty;
+
+    // 3. KHAI BÁO FULL PROPERTY ĐÚNG CÁCH để Blazor @bind vào
+    public string SelectedLanguageCode
+    {
+        get => _selectedLanguageCode;
+        set
+        {
+            // Kiểm tra và chỉ chạy logic khi giá trị thực sự thay đổi
+            if (_selectedLanguageCode != value)
+            {
+                // 4. BẮT BUỘC: CẬP NHẬT GIÁ TRỊ CỦA BIẾN C#
+                _selectedLanguageCode = value;
+
+                // 5. THỰC HIỆN LOGIC TÙY CHỈNH (Gọi JS)
+                // Sử dụng JSRuntime đã inject ở trên
+                _ = IJSRuntime.InvokeVoidAsync("AppStorage.setLocal", new { lang = value });
+                Session.lang = value;
+                tkey.GetSessionLang();
+                //Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+                StateHasChanged();
+            }
+        }
+    }
+
+    private int onSmartOtp = 0;
+    private int onSmartOtpTime = 0;
+    private int onSmartOtpStart = 0;
+    private int onPasswordPassed = 0;
+    private async Task HandleLogin()
+    {
+        errorMessage = string.Empty;
+        try
+        {
+            XDevice xdevice = await IJSRuntime.InvokeAsync<XDevice>("AppStorage.getDeviceInfo");
+            if(xdevice != null)
+            {
+                xdevice.IP_ADDRESS = _clientIp;
+            }
+
+            var response = await Http.TokenAsync("api/login", loginModel, xdevice);
+            if (response.IsSuccessStatusCode)
+            {
+                string jsonResponse = await response.Content.ReadAsStringAsync();
+                TokenResponse rs = System.Text.Json.JsonSerializer.Deserialize<TokenResponse>(jsonResponse, new JsonSerializerOptions
+                    {
+                    // Bật chính sách đặt tên camelCase để khớp với JSON
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    })!;
+                int id = rs?.Id ?? 0;
+                string msg = rs?.Msg!;
+                string token = rs?.Token!;
+                string isPortal = rs?.IS_PORTAL!;
+
+                //Console.WriteLine("JW_Token:" + token);
+                // SmartOTP? Totp = rs?.Totp;
+                // if(Totp != null && Totp.On == 1)
+                // {
+                //     onSmartOtp = 1;
+                //     onSmartOtpTime = Totp.Time;
+                //     onSmartOtpStart = 1;
+                //     onPasswordPassed = 1;
+                //     StateHasChanged();
+                //     return;
+                // }
+
+
+                UserInfoRes UserInfo = System.Text.Json.JsonSerializer.Deserialize<UserInfoRes>(rs?.UserInfo!)!;
+
+                Session.Is_Login = UserInfo.IS_LOGIN;
+                Session.Token = rs?.Token!;
+                Session.Expiry = rs!.Expiry;
+                Session.USER_ID = UserInfo.USER_ID;
+                Session.USER_NAME = UserInfo.USER_NAME ?? string.Empty;
+                Session.USER_TYPE = UserInfo.UserType ?? string.Empty;
+                Session.USER_GROUP_ID = UserInfo.USER_GROUP_ID ?? string.Empty;
+                Session.LIST_USER_GROUP = UserInfo.LIST_USER_GROUP ?? string.Empty;
+                Session.COMPANY_NAME = UserInfo.COMPANY_NAME ?? string.Empty;
+                Session.EMPLOYEE_ID = UserInfo.EMPLOYEE_ID ?? string.Empty;
+                Session.EMPLOYEE_NAME = UserInfo.EMPLOYEE_NAME ?? string.Empty;
+                Session.ORGANIZATION_ID = UserInfo.ORGANIZATION_ID ?? string.Empty;
+                Session.ORGANIZATION_NAME = UserInfo.ORGANIZATION_NAME ?? string.Empty;
+                Session.ORGANIZATION_NAME_SHORT = UserInfo.ORGANIZATION_NAME_SHORT ?? string.Empty;
+                Session.ORGANIZATION_LIST = UserInfo.ListOrganizationID ?? string.Empty;
+                Session.PR_ORGANIZATION_ID = UserInfo.PR_ORGANIZATION_ID ?? string.Empty;
+                Session.PR_ORGANIZATION_NAME = UserInfo.PR_ORGANIZATION_NAME ?? string.Empty;
+                Session.PR_ORGANIZATION_LIST = UserInfo.PR_ORGANIZATION_LIST ?? string.Empty;
+                Session.POSITION_ID = UserInfo.POSITION_ID ?? string.Empty;
+                Session.POSITION_NAME = UserInfo.POSITION_NAME ?? string.Empty;
+                Session.FTSVNCUSTOMER = UserInfo.FTSVNCUSTOMER ?? string.Empty;
+                //Session.MENU_ID = UserInfo.MENU_ID ?? string.Empty;
+                //Session.SEF_URL = UserInfo.SEF_URL ?? string.Empty;
+                //Session.DEFAULT_GUI = UserInfo.DEFAULT_GUI ?? string.Empty;
+                //Session.LOGIN_TYPE = UserInfo.LoginType ?? string.Empty;
+                //Session.LOGIN_MAIL = UserInfo.LoginMail ?? string.Empty;
+                //Session.RefreshJobTran = UserInfo.RefreshJobTran ?? string.Empty;
+                //Session.lang = languageService.Default ?? LanguageService.VN;
+                //Session.LanguageList = UserInfo.LanguageList ?? string.Empty;
+                //Session.timeout = UserInfo.Timeout ?? string.Empty;
+                // Tạo session ID
+                Session.SessionId = HttpContextAccessor.HttpContext?.Request.Cookies["SessionId"] ?? Guid.NewGuid().ToString();
+                Session.AccessUrl = await GetTableMenu();
+                await AuthProvider.UpdateAuthenticationStateAsync(Session, new ActionState("login"));
+
+                // 💡 Bước 1 & 2: Tạo mã thông báo một lần và lưu vào cache
+                string oneTimeToken = Guid.NewGuid().ToString();
+                TempTokenService.AddToken(oneTimeToken, Session.SessionId);
+                Navigation.NavigateTo($"/login-success-redirect?ott={oneTimeToken}", forceLoad: true);
+            }
+            else
+            {
+                try
+                {
+                    var errorResult = await response.Content.ReadFromJsonAsync<LoginResponse>();
+                    if (errorResult != null)
+                    {
+                        errorMessage = errorResult.Msg;
+                    }
+                }
+                catch (Exception)
+                {
+                    // Phòng hờ trường hợp Server lỗi sập nguồn trả về HTML (500) chứ đéo phải Json
+                    errorMessage = $"{response.ReasonPhrase}";
+                    //errorMessage = "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.";
+                }
+
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Lỗi: {ex.Message}";
+        }
+    }
+    // protected override async Task OnAfterRenderAsync(bool firstRender)
+    // {
+    //     if (firstRender && !string.IsNullOrEmpty(Session.Token))
+    //     {
+    //         await HandleLogin();
+    //     }
+    // }
+    // private Task OnPersistingAsync()
+    // {
+    //     SessionData sessionData = new SessionData(Session, false);
+    //     state.PersistAsJson("UserInfo", sessionData);
+    //     return Task.CompletedTask;
+    // }
+    private int year = DateTime.Now.Year;
+    private bool isgoogle2FA = false;
+    private bool is_google = false;
+    private bool is_Zoho = false;
+    private bool is_MS = false;
+    private bool isShowForgetPasswork = false;
+    private bool is_remember = false;
+    private bool isCheckDomain = false;
+    private int isForgotMailToAdmin = 0;
+    private string FtsvnCustomer = string.Empty;
+    private string err = string.Empty;
+    private string href_MS = string.Empty;
+    private string RawUrl = string.Empty;
+    private string _clientIp = "0.0.0.0";
+    protected override async Task OnInitializedAsync()
+    {
+        var context = HttpContextAccessor.HttpContext;
+        if (context != null)
+        {
+            // Chỉ gán khi context khác null, lần chạy thứ 2 bị null thì bỏ qua, giữ nguyên giá trị cũ
+            _clientIp = context.Connection.RemoteIpAddress?.ToString() ?? "0.0.0.0";
+        }
+        //string RawUrl = (Session["RawUrl"] == null) ? "" : (string)Session["RawUrl"];
+
+        // Lấy giá trị từ IConfiguration
+        if (Configuration["AppSettings:IS_GOOGLE_2FA"] != null)
+        {
+            isgoogle2FA = bool.Parse(Configuration["AppSettings:IS_GOOGLE_2FA"]!);
+        }
+        if (Configuration["AppSettings:IS_GOOGLE_LOGIN"] != null)
+        {
+            is_google = bool.Parse(Configuration["AppSettings:IS_GOOGLE_LOGIN"]!);
+        }
+        if (Configuration["AppSettings:IS_ZOHO_MAIL"] != null)
+        {
+            is_Zoho = bool.Parse(Configuration["AppSettings:IS_ZOHO_MAIL"]!);
+        }
+        if (Configuration["AppSettings:IS_MS_MAIL"] != null)
+        {
+            is_MS = bool.Parse(Configuration["AppSettings:IS_MS_MAIL"]!);
+        }
+        if (Configuration["AppSettings:SHOWFORGETPASSWORK"] != null)
+        {
+            isShowForgetPasswork = bool.Parse(Configuration["AppSettings:SHOWFORGETPASSWORK"]!);
+        }
+        if (Configuration["AppSettings:IS_REMEMBER"] != null)
+        {
+            is_remember = bool.Parse(Configuration["AppSettings:IS_REMEMBER"]!);
+        }
+        try
+        {
+            isForgotMailToAdmin = Convert.ToInt32(systemVar.list["IS_MAIL_FORGOT_PASS_TO_ADMIN"]?.ToString() ?? "0");
+        }
+        catch (Exception) { }
+        if (systemVar.list.TryGetValue("FTSVNCUSTOMER", out object? value))
+        {
+            FtsvnCustomer = value?.ToString() ?? string.Empty;
+        }
+        try
+        {
+            string LoginByDomain = Configuration["AppSettings:CHECK_USER_BY_DOMAIN"]?.ToString() ?? "0";
+            if (LoginByDomain != "0")
+            {
+                isCheckDomain = true;
+            }
+        }
+        catch (Exception) { }
+
+        Uri uri = new Uri(Navigation.Uri);
+        var query = HttpUtility.ParseQueryString(uri.Query);
+        err = query["err"] ?? string.Empty;
+        errorMessage = err;
+        RawUrl = query["RawUrl"] ?? string.Empty;
+
+        // if (is_MS)
+        // {
+        //     // Lấy trạng thái xác thực người dùng (synchronous workaround with error handling)
+        //     try
+        //     {
+        //         var authState = Task.Run(async () =>
+        //         {
+        //             // Ensure the task runs outside the SynchronizationContext to avoid deadlocks
+        //             await Task.Yield(); // Yield to a new thread to avoid blocking the UI thread
+        //             return await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        //         }).GetAwaiter().GetResult();
+
+        //         var user = authState?.User;
+        //         href_MS = user?.Identity?.IsAuthenticated == true ? "/Login/LoginOutlookMail" : "/Login/AuthOutlookMail";
+        //     }
+        //     catch (Exception ex)
+        //     {
+        //         // Log the error for debugging
+        //         Console.WriteLine($"Error getting authentication state: {ex.Message}");
+        //         href_MS = "/Login/AuthOutlookMail"; // Fallback to unauthenticated route
+        //     }
+        // }
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            if (IJSRuntime is not null)
+            {
+                _selectedLanguageCode = await IJSRuntime.InvokeAsync<string>("localStorage.getItem", "lang");
+            }
+            _selectedLanguageCode = !string.IsNullOrEmpty(_selectedLanguageCode) ? _selectedLanguageCode : languageService.Default;
+
+            var authState = await AuthProvider.GetAuthenticationStateAsync();
+            // Chuyển hướng ngay nếu chưa đăng nhập, sau khi load ProtectedLocalStorage
+            if (!(authState.User.Identity?.IsAuthenticated ?? true))
+            {
+                string Url = Navigation.ToBaseRelativePath(Navigation.Uri);
+                if (!string.IsNullOrEmpty(Url) && Url != "/" && Url != "login" && Url != "/login")
+                {
+                    Navigation.NavigateTo("/");
+                    Session.MENU_ID = "Portal.Login";
+                    if (IJSRuntime is not null)
+                    {
+                        await IJSRuntime.InvokeVoidAsync("AppStorage.setSession", new ResponseData() { MENU_ID = Session.MENU_ID });
+                        string language = await IJSRuntime.InvokeAsync<string>("localStorage.getItem", "lang");
+                        if (!string.IsNullOrEmpty(language))
+                        {
+                            Session.lang = language;
+                        }
+                        tkey.GetSessionLang();
+                    }
+                }
+                else
+                {
+                    Session.MENU_ID = "Portal.Login";
+                    if (IJSRuntime is not null)
+                    {
+                        await IJSRuntime.InvokeVoidAsync("AppStorage.setSession", new ResponseData() { MENU_ID = Session.MENU_ID });
+                        string language = await IJSRuntime.InvokeAsync<string>("localStorage.getItem", "lang");
+                        if (!string.IsNullOrEmpty(language))
+                        {
+                            Session.lang = language;
+                        }
+                        tkey.GetSessionLang();
+                    }
+                }
+            }
+            else
+            {
+                string Url = Navigation.ToBaseRelativePath(Navigation.Uri);
+                if (string.IsNullOrEmpty(Url) || Url == "/" || Url == "login" || Url == "/login")
+                {
+                    Navigation.NavigateTo("/index");
+                }
+            }
+            _isReady = true; // Chỉ render nếu đã đăng nhập
+            StateHasChanged();
+            // Tạo tham chiếu đối tượng
+            _jsBridge = DotNetObjectReference.Create(JsBridge);
+            // Truyền tham chiếu sang JavaScript
+            if (IJSRuntime is not null)
+            {
+                await IJSRuntime.InvokeVoidAsync("setDotNetBridge", new { JsBridge = _jsBridge });
+                await IJSRuntime.InvokeVoidAsync("eval", "window.isReady = true;");
+            }
+            if (authState.User.Identity?.IsAuthenticated ?? true)
+            {
+                if (IJSRuntime is not null)
+                    await IJSRuntime.InvokeVoidAsync("AppUI.setClass", "#body", "app sidebar-mini");
+            }
+            else
+            {
+                if (IJSRuntime is not null)
+                    await IJSRuntime.InvokeVoidAsync("AppUI.setClass", "#body", "p-0 m-0 portal");
+            }
+        }
+        else
+        {
+            // if (onSmartOtpStart == 1 && onSmartOtpTime > 0)
+            // {
+            //     if (IJSRuntime is not null)
+            //         await IJSRuntime.InvokeVoidAsync("startCountdown", onSmartOtpTime);
+            //     onSmartOtpStart = 0;
+            // }
+        }
+    }
+    public void Dispose()
+    {
+        _jsBridge?.Dispose();
+        //persisting?.Dispose();
+    }
+}

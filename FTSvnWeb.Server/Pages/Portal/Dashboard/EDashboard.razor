@@ -1,0 +1,75 @@
+﻿@using System.Text.Json
+@using Share.Auth
+@using Share.Constants
+@using Share.Permission
+@inherits FTSvnWeb.Server.Base.ObjectBaseComponent
+@attribute [Authorize]
+
+<SurveyPrompt Title="Đây là trang e-dashboad" />
+
+@* <form id="downloadForm" action="https://localhost:7280/api/Fms/Transmit/@module" method="POST" target="_blank">
+    <input type="hidden" name="employee_id" value="@fileName" />
+    <input type="hidden" name="year" value="@year" />
+    <input type="hidden" name="month" value="@month" />
+    <!-- Thêm các field khác -->
+</form> *@
+@if (!string.IsNullOrEmpty(pdfUrl))
+{
+    @* Iframe tự nhận src là URL có tham số, trình duyệt sẽ tự động bắt tay Range Request *@
+    <iframe src="@pdfUrl" style="width:100%; height:800px;" frameborder="0"></iframe>
+}
+<button @onclick="LoadPdf">Xem/Tải File</button>
+<button @onclick="SubmitForm">Tải File</button>
+<script>
+    function downloadPayslip() {
+       document.getElementById('downloadForm').submit();
+   } 
+</script>
+@code {
+    private string pdfUrl = string.Empty;
+    private string token = string.Empty;
+    private string module = "payslip";
+    private string fileName = "NV0085";
+    private string year = "2026";
+    private string month = "01";
+    private async Task SubmitForm()
+    {
+        if (JS is not null)
+            await JS.InvokeVoidAsync("downloadPayslip");
+    }
+    private async void LoadPdf()
+    {
+        var builds = new List<BuildClaim>
+        {
+            new BuildClaim { Type = "module", Value = "payslip" },
+            new BuildClaim { Type = "payslip", Value = ApiRoutes.Fms.Transmit },
+            new BuildClaim { Type = "year", Value = "2026" },
+            new BuildClaim { Type = "month", Value = "07" },
+            new BuildClaim { Type = "minute", Value = "40" },
+            new BuildClaim { Type = "fileName", Value = "EBOOK.Fastwork KPI.ver2.0.0.pdf" },
+        };
+        var response = await Http.PostAsJsonAsync<List<BuildClaim>>("api/FmsHrm/GetFmsHrmToken", builds);
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<TokenResult>(new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            if (result == null)
+                throw new Exception("MSG_RESULT_INVALID");
+            // 2. Gán URL kèm token
+            pdfUrl = $"https://localhost:7280/api/Fms/Transmit?dToken={Uri.EscapeDataString(result.Token)}";
+            StateHasChanged();
+        }
+        else
+        {
+            // 💡 1. Đảm bảo đọc nội dung lỗi từ API
+            var errorContent = await response.Content.ReadAsStringAsync();
+            // 💡 2. Cố gắng giải mã thành đối tượng lỗi tùy chỉnh (ví dụ: Ex)
+            Result? apiError = null;
+            try
+            {
+                // Giả sử API trả về đối tượng Ex khi có lỗi 4xx/5xx
+                apiError = System.Text.Json.JsonSerializer.Deserialize<Result>(errorContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
+            catch { /* Bỏ qua nếu không giải mã được */ }
+        }
+    }
+}

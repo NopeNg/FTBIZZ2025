@@ -1,0 +1,37 @@
+﻿@page "/message-display"
+@implements IAsyncDisposable
+@using FTSvnWeb.Server.Base.Hubs
+@using Microsoft.AspNetCore.SignalR
+@using Microsoft.JSInterop
+@inject IHubContext<FtsvnHub> HubContext
+
+<h3>SignalR Messages</h3>
+<ul>
+    @foreach (var msg in _messages)
+    {
+        <li>@msg</li>
+    }
+</ul>
+
+@code {
+    private List<string> _messages = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Console.WriteLine("MessageDisplay initialized at " + DateTime.Now);
+    }
+
+    // Phương thức nhận message từ Hub
+    public async Task ReceiveMessage(string message)
+    {
+        Console.WriteLine($"Received message at {DateTime.Now}: {message}");
+        _messages.Add(message);
+        await Task.CompletedTask; // Đảm bảo async
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await Task.CompletedTask;
+    }
+}

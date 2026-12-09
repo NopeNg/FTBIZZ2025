@@ -1,0 +1,22 @@
+﻿@page "/SyncFrKeyStep"
+@* @layout LoginLayout *@
+@inherits FTSvnWeb.Server.Base.ObjectBaseComponent
+@* @attribute [Authorize] có tác dụng ngăn chặn màn hình render (hiện tượng nhấp nháy) khi chưa đăng nhập *@
+@attribute [Authorize]
+@* @attribute [AllowAnonymous] có tác dụng bỏ qua đăng nhập, nếu dùng thì phải xóa dòng @attribute [Authorize]  *@
+@using FTSvnWeb.Server.Shared
+@using System.Security.Claims
+@using System.Text.Json.Serialization
+@using FTSvnWeb.Server.Base.Scoped
+@using FTSvnWeb.Server.Base.Singleton
+@using FTSvnWeb.Server.Pages.Portal.Dashboard
+@using static FTSvnWeb.Server.Base.Singleton.UserData
+@* @inject CustomAuthenticationStateProvider AuthProvider
+@inject Microsoft.JSInterop.IJSRuntime IJSRuntime
+@inject SessionService Session
+@inject TextKeyService tkey *@
+<PageTitle>@tkey!["tit", "title"]</PageTitle>
+<div>
+    SyncFrKeyStep
+</div>
+

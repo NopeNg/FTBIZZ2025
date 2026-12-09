@@ -1,0 +1,379 @@
+{
+  "Hrm.Pr_Salary": {
+    "TRAN_SALARY_TYPE": "PR_EMPLOYEE_SALARY",
+    "TRAN_SALARY_FORM": "PR_EMPLOYEE_SALARY"
+  },
+  "Hrm.CheckInOut_Online": {
+    "JOB_TRAN_ID": "CHECK_IN_OUT_MAP_V2"
+  },
+  "SideBar": {
+    "User_Id": "BAO",
+    "Date": "2023-08-18 12:13:00",
+    "data-color": "purple",
+    "data-background-color": "black",
+    "background-image": "/Graphics/background/sidebar-6.jpg",
+    "--data-opacity": "0.6",
+    "sidebar-image": "True",
+    "sidebar-mini": "False",
+    "logo-mini": "{\r\n  \"src\": \"../Graphics/FTS.ico\",\r\n  \"width\": \"32px\",\r\n  \"height\": \"29px\",\r\n  \"left\": \"-2.4px\",\r\n  \"top\": \"-0.5px\"\r\n}",
+    "logo-normal": "{\r\n  \"src\": \"../Graphics/logo.png\",\r\n  \"width\": \"73px\",\r\n  \"height\": \"46px\",\r\n  \"left\": \"53.1px\",\r\n  \"top\": \"0.6px\"\r\n}"
+  },
+  "Cham-cong-thang": {
+    "JOB_TRAN_ID": "CHECK_IN_OUT_MAP_V2"
+  },
+  "MNU_CHECK_IO_REG": {
+    "JOB_TRAN_ID": "CHECK_IN_OUT_MAP_V2",
+    "STORAGE_CONFIG": "",
+    "HIDE_CONTROL": "ADJ_MINUTE"
+  },
+  "Hrm.EditCheckInOut": {
+    "JOB_TRAN_ID": "CHECK_IN_OUT_MAP"
+  },
+  "MNU_EDITCHECK_IO": {
+    "JOB_TRAN_ID": "CHECK_IN_OUT_MAP_V2",
+    "STORAGE_CONFIG": "",
+    "HIDE_CONTROL": "ADJ_MINUTE,EMPLOYEE_ID_CHECK",
+    "SHOW_REASON_ERR_TIMESHEET": "False"
+  },
+  "MNU_TIME_WORK_V3": {
+    "TIME_SHEET_TYPE": "HR_TIME_WORK_V4"
+  },
+  "DayoneSideBar": {
+    "User_Id": "ADMINHRM1",
+    "Date": "2022-12-28 09:24:24",
+    "bg-theme": "light-mode",
+    "bg-style-menu": "dark-menu",
+    "bg-style-header": "light-header",
+    "sm-layout": "default-sidemenu"
+  },
+  "OFFICEMANAGEMENT.OFM_DOCUMENT_PUBLIC": {
+    "STORAGE_CONFIG": "",
+    "IS_USE_VIDEO": "1"
+  },
+  "OfficeManagement.Ofm_Document_Public": {
+    "STORAGE_CONFIG": "",
+    "IS_USE_VIDEO": "1"
+  },
+  "Hrm.Dashboard": {
+    "AVATAR_CHANGE": "False",
+    "uploadSignPic": "True",
+    "uploadIdentity": "True",
+    "EMPLOYEE_INFO": "True",
+    "EMPLOYEE_INFO_SUMI": "True",
+    "IDENTITY_NO": "True",
+    "EMPLOYEE_ADDRESS": "True"
+  },
+  "LoginPage": {
+    "logo-login": "{\r\n  \"src\": \"../Graphics/logo.png\",\r\n  \"width\": \"120px\",\r\n  \"height\": \"84px\"\r\n}",
+    "logo-icon": "{\r\n  \"href\": \"../Graphics/FTS.ico\"\r\n}",
+    "login-bg1": "{\r\n  \"background-image\": \"url(\\\"https://localhost:44355/Graphics/21.jpg\\\")\",\r\n  \"--bgcolor\": \"rgba(0,0,0,0.05)\",\r\n  \"--alpha\": \"0.05\",\r\n  \"--bdfilter\": \"7px\"\r\n}"
+  },
+  "phong-hop": {
+    "STORAGE_CONFIG": "",
+    "IS_USE_APPROVE": "1",
+    "GROUP_MANAGER_ID": "NS",
+    "MEETING_TYPE": "",
+    "MEETING_TYPE_LIST": "MEETING_ROOM,PERSONAL_WORK,COMPANY_EVENTS",
+    "GROUP_BDH_ID": ""
+  },
+  "MNU_MEETING_ROOM": {
+    "STORAGE_CONFIG": "",
+    "IS_USE_APPROVE": "1",
+    "GROUP_MANAGER_ID": "DUYET_CUOI",
+    "MEETING_TYPE": "",
+    "MEETING_TYPE_LIST": "MEETING_ROOM,MEETING_ONLINE,PERSONAL_WORK,COMPANY_EVENTS",
+    "GROUP_BDH_ID": "DUYET_CUOI",
+    "IS_PR_ORG_FILTER": "False",
+    "IS_PR_CHILD_ORG_FILTER": "False"
+  },
+  "JobOfferManagement.Job_Tran_Config": {
+    "ShowPosition": "True",
+    "HideListEmployee": "False"
+  },
+  "phieu-luong": {
+    "TRAN_SALARY_TYPE": "PR_EMPLOYEE_SALARY",
+    "TRAN_SALARY_FORM": "PR_EMPLOYEE_SALARY",
+    "REQUIRE_PASS_VIEW_PAYSLIP": "True"
+  },
+  "MNU_NEWS": {
+    "STORAGE_CONFIG": "0"
+  },
+  "danh-gia": {
+    "STORAGE_CONFIG": "",
+    "IS_USE_CROSS": "True",
+    "IS_USE_AVERAGE": "False"
+  },
+  "OFM_CATERING_REGISTER": {
+    "TIME_RULE": "1661414640000"
+  },
+  "MNU_EMPLOYEE": {
+    "Use_Popup": "True",
+    "Hidden_Tab_Education": "False",
+    "Hidden_Context_Menu": "False",
+    "Check_IdentityNo": "True",
+    "Hidden_Item_Context": "[\r\n  \"mn_CandidateDocumentDetail\",\r\n  \"mn_Hr_H\",\r\n  \"mn_Hr_EH\"\r\n]"
+  },
+  "MNU_EMPLOYEE_CONTRACRT_EXPIRE": {
+    "IS_USE_SIGN": "1",
+    "IS_SHOW_FIRST": "1",
+    "JOB_TRAN_ID_EVAL": "CONTRACT_EVA_NEW"
+  },
+  "MNU_HR_ATTENDANCE_LIST": {
+    "JOB_TRAN_ID": "CHECK_IN_OUT_MAP",
+    "SHOW_CONTROL": "[\r\n  \"CHECK_TYPE\",\r\n  \"DATE_CHECK\",\r\n  \"TIME_CHECK\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"APPROVED_EMPLOYEE_ID\",\r\n  \"ADRRESS_MAP\",\r\n  \"CHECK_COMMENT\",\r\n  \"JOB_TRAN_STATUS_NAME\",\r\n  \"REASON_ERR_TIMESHEET\",\r\n  \"DATE_CREATE\",\r\n  \"DATE_MODIFILE\"\r\n]",
+    "TRAN_ID_FORM": "PR_EMPLOYEE_SALARY",
+    "TRAN_SALARY_FORM": "PR_EMPLOYEE_SALARY",
+    "IS_SHOW_SALARY": "True",
+    "STORAGE_CONFIG": "",
+    "JOB_TRAN_OT": "HR_PLAN_OVERTIME",
+    "MODE_VIEW": "job_tran",
+    "IS_SHOW_TOOLTIP": "False",
+    "BOARD_VIEW": "show",
+    "DIFF_APPROVED": "True",
+    "DIFF_CANCEL": "True",
+    "isload_collapse": "True"
+  },
+  "MNU_EMP_PAYSLIPS": {
+    "TRAN_SALARY_TYPE": "PR_EMPLOYEE_SALARY_NEW",
+    "TRAN_SALARY_FORM": "PR_EMPLOYEE_SALARY",
+    "COLUMN_TOTAL_INCOME": "AUTO_SA_GROSS",
+    "COLUMN_REAL_TOTAL": "AUTO_SA_ACTUALLY_RECEIVE",
+    "REQUIRE_PASS_VIEW_PAYSLIP": "False",
+    "TIMEKEEPING_TYPE_MAIN": "",
+    "NOT_USE_FEEDBACK": "False",
+    "VISIBLE_CONTROL": "[\r\n  \"DATE_WORK\",\r\n  \"DATE_RQ\",\r\n  \"STATUS_NAME\",\r\n  \"COMMENT_RQ\",\r\n  \"EMPLOYEE_ID_FB\",\r\n  \"COMMENT_FB\"\r\n]"
+  },
+  "MNU_GANTT_TASK_ASSIGN": {
+    "STORAGE_CONFIG": "",
+    "IS_PR_ORG_FILTER": "False",
+    "DEFAULT_DISPLAY": "btnTableProject",
+    "isGoogleCanledar": "True",
+    "isShowAppend": "True"
+  },
+  "MNU_KPI_EVALUATION": {
+    "STORAGE_CONFIG": "",
+    "IS_USE_CROSS": "True",
+    "IS_USE_AVERAGE": "False"
+  },
+  "kpi-setup-employee": {
+    "SETUP_ID": "1"
+  },
+  "MNU_CATERING_IN_DAY": {
+    "MAPPING_FIELD": "COPY_TX_A2"
+  },
+  "MNU_EMP_ATTENDANCE": {
+    "HIDE_CHECK_IN_OUT": "[\r\n  \"CheckLocate\"\r\n]",
+    "SHOW_CONTROL": "[\r\n  \"JOB_TRAN_STATUS_ID\",\r\n  \"CHECK_TYPE\",\r\n  \"DATE_CHECK\",\r\n  \"TIME_CHECK\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"APPROVED_EMPLOYEE_ID\",\r\n  \"ADRRESS_MAP\",\r\n  \"CHECK_COMMENT\",\r\n  \"REASON_ERR_TIMESHEET\"\r\n]",
+    "HR_TIME_WORK": "",
+    "STORAGE_CONFIG": "",
+    "MODE_VIEW": "show",
+    "BOARD_VIEW": "show",
+    "NUM_DAYOFF": "EX_A6",
+    "NUM_DAYOFF_REMAIN": "EX_A7",
+    "HIDDEN_SLIDE_WS": "",
+    "HIDDEN_SLIDE_PER": "nav_item_Total_Working_Days,nav_item_Present_Days,nav_item_Absent_Days,nav_item_Half_Days,nav_item_Late_Days,nav_item_Holidays,nav_item_EX_DAYS_REG,nav_item_EX_WORK_TIME,nav_item_EX_OVER_TIME,nav_item_EX_TOTAL_TIME,nav_item_EX_LATE_IN,nav_item_EX_EARLY_OUT,nav_item_EX_A1,nav_item_EX_A2,nav_item_EX_A3,nav_item_HOUR_SHIFT_PLAN,nav_item_TIME_OT_REG_B2,nav_item_COPY_B4,nav_item_MAX_OT_A6,nav_item_MAX_OT_B9_M,nav_item_SELECTS,nav_item_EX_SABB_MONTH_CALC_T",
+    "HIDDEN_SLIDE_LABOUR": "nav_item_sab_SABBATICAL_LAST_YEAR,nav_item_sab_SABBATICAL_CANCEL,nav_item_sab_SABBATICAL_SENIORITY,nav_item_sab_SABBATICAL_YEAR_MAX,nav_item_sab_LIMIT,nav_item_sab_YEAR_SUM,nav_item_sab_REST,nav_item_sab_SABBATICAL_LIQUIDATION,nav_item_NUM_DAYOFF,nav_item_NUM_DAYOFF_REMAIN,nav_item_NUM_DAY",
+    "REASON_ERR_RQ": "0",
+    "USE_CAL": "False",
+    "vsfb_Control": "[\r\n  \"DATE_WORK\",\r\n  \"DATE_RQ\",\r\n  \"STATUS_NAME\",\r\n  \"COMMENT_RQ\",\r\n  \"EMPLOYEE_ID_FB\",\r\n  \"COMMENT_FB\"\r\n]"
+  },
+  "MNU_KPI_EVALUATION_0": {
+    "STORAGE_CONFIG": "",
+    "IS_USE_CROSS": "False",
+    "IS_USE_AVERAGE": "False"
+  },
+  "MNU_ROOM_MEETING": {
+    "STORAGE_CONFIG": "",
+    "IS_USE_APPROVE": "1",
+    "GROUP_MANAGER_ID": "APPROVED_01",
+    "MEETING_TYPE": "",
+    "MEETING_TYPE_LIST": "MEETING_ROOM,MEETING_ONLINE,PERSONAL_WORK,COMPANY_EVENTS,MEETING_GUEST_ROOM",
+    "GROUP_BDH_ID": "",
+    "IS_PR_ORG_FILTER": "False",
+    "IS_PR_CHILD_ORG_FILTER": "True",
+    "VS_NOTIFI": "",
+    "VISIBLE_CONTROL": "[\r\n  \"DATE\",\r\n  \"JOB_TRAN_STATUS_ID\",\r\n  \"TIME_IN\",\r\n  \"TIME_OUT\",\r\n  \"TITLE\",\r\n  \"CONTENT\",\r\n  \"COMMENTS\",\r\n  \"IS_PUBLIC\",\r\n  \"DATE_MEETING\",\r\n  \"EMPLOYEE_NAME\",\r\n  \"MEETING_TYPE\",\r\n  \"ROOM_ID\",\r\n  \"LEADER_ID\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"EMPLOYEE_ID_APPROVED\",\r\n  \"CONTENT\",\r\n  \"ROOM_ID_LIST\",\r\n  \"EMPLOYEE_ID_LIST\",\r\n  \"LIST_PR_ORGANIZATION_ID\",\r\n  \"DETAIL_MEETING\",\r\n  \"SERVICE_MEETING\"\r\n]",
+    "DIFF_APPROVED": "False",
+    "DIFF_CANCEL": "False",
+    "isGoogleCanledar": "True"
+  },
+  "MNU_EMPLOYEE_PROFILE": {
+    "HIDE_CONTROLL": "[]",
+    "HIDE_TAB": "",
+    "SHOW_CONTROL": "[\r\n  \"verify_cccd\"\r\n]",
+    "CONFIG_TEMP_PRINT_CONTRACT": "[]"
+  },
+  "MNU_APPLY_CHECKIN": {
+    "HIDDEN_SLIDE_PER": "nav_item_Total_Working_Days,nav_item_Present_Days,nav_item_Absent_Days,nav_item_Half_Days,nav_item_Late_Days,nav_item_Holidays",
+    "HIDDEN_SLIDE_LABOUR": "nav_item_sab_SABBATICAL_LAST_YEAR,nav_item_sab_SABBATICAL_CANCEL,nav_item_sab_SABBATICAL_SENIORITY,nav_item_sab_SABBATICAL_YEAR_MAX,nav_item_sab_LIMIT,nav_item_sab_YEAR_SUM,nav_item_sab_REST,nav_item_sab_SABBATICAL_LIQUIDATION,nav_item_NUM_DAYOFF,nav_item_NUM_DAYOFF_REMAIN,nav_item_NUM_DAY",
+    "HIDE_CHECK_IN_OUT": "[\r\n  \"CheckInOnline\",\r\n  \"CheckInEdit\"\r\n]",
+    "SHOW_CONTROL": "[\r\n  \"JOB_TRAN_STATUS_ID\",\r\n  \"CHECK_TYPE\",\r\n  \"DATE_CHECK\",\r\n  \"TIME_CHECK\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"APPROVED_EMPLOYEE_ID\",\r\n  \"ADRRESS_MAP\",\r\n  \"CHECK_COMMENT\"\r\n]",
+    "HR_TIME_WORK": "",
+    "STORAGE_CONFIG": "",
+    "MODE_VIEW": "show",
+    "BOARD_VIEW": "show",
+    "NUM_DAYOFF": "",
+    "NUM_DAYOFF_REMAIN": ""
+  },
+  "MNU_REPORT_DASHBOARD": {
+    "USE_TEMPLATE_EXCEL": "False"
+  },
+  "MNU_BI_AVERGARE_INCOME": {
+    "timekeeping_type_id": "BL"
+  },
+  "MNU_APPLY_TRANSFER_POSITION": {
+    "IsRegister": "1",
+    "STORAGE_CONFIG": ""
+  },
+  "MNU_APPLY_BS_TRAVEL": {
+    "STORAGE_CONFIG": "",
+    "VISIBLE_CONTROL": "[\r\n  \"EMPLOYEE_NAME_REG\",\r\n  \"DATE_REG\",\r\n  \"EMPLOYEE_ID\",\r\n  \"LBL_VIHICLE\",\r\n  \"IS_HOTEL\",\r\n  \"IS_AIRPLANE\",\r\n  \"IS_TRAIN\",\r\n  \"IS_BUS\",\r\n  \"IS_OTHER\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"EMPLOYEE_ID_APPROVED\",\r\n  \"COMMENTS\",\r\n  \"STATUS_NAME\"\r\n]"
+  },
+  "MNU_HR_BS_TRAVEL": {
+    "STORAGE_CONFIG": "",
+    "VISIBLE_CONTROL": "[\r\n  \"EMPLOYEE_NAME_REG\",\r\n  \"DATE_REG\",\r\n  \"EMPLOYEE_ID\",\r\n  \"IS_HOTEL\",\r\n  \"IS_AIRPLANE\",\r\n  \"IS_TRAIN\",\r\n  \"IS_BUS\",\r\n  \"IS_OTHER\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"EMPLOYEE_ID_APPROVED\",\r\n  \"COMMENTS\",\r\n  \"LBL_VIHICLE\",\r\n  \"STATUS_NAME\"\r\n]"
+  },
+  "MNU_DM_PROJECT_LIST": {
+    "STORAGE_CONFIG": "",
+    "VISIBLE_TYPE": "[\r\n  \"visibleProject\"\r\n]",
+    "VS_NOTIFI": "",
+    "VISIBLE_CONTROL": "[\r\n  \"PROJECT_ID\",\r\n  \"ACTIVE\",\r\n  \"PROJECT_NAME\",\r\n  \"EFFECTIVE_DATE\",\r\n  \"END_DATE\",\r\n  \"TYPE_ID\",\r\n  \"GROUP_PROJECT_ID\",\r\n  \"CLIENT_ID\",\r\n  \"PR_ORGANIZATION_ID\",\r\n  \"LEADER_ID\",\r\n  \"PERCENTAGE\",\r\n  \"PRIORITY_ID\",\r\n  \"EMPLOYEEE_ID_DIRECTOR\",\r\n  \"CONTRACT_VALUE\",\r\n  \"QUALITY\",\r\n  \"PR_ORGANIZATION_ID_SUPPORT\",\r\n  \"EMPLOYEE_ID_SUB\",\r\n  \"STATUS_ID\",\r\n  \"PROJECT_CLASS_ID\",\r\n  \"JOB_TRAN_HISTORY\",\r\n  \"JOB_TRAN_MSG\"\r\n]",
+    "PRIORITY_LEVEL": "[\r\n  \"HIGHT\",\r\n  \"MEDIUM\",\r\n  \"LOW\"\r\n]",
+    "IsGROUP_PR": "1",
+    "DEFAULT_DISPLAY": "btnGridProject"
+  },
+  "MNU_V1_TASK_ASSIGN": {
+    "STORAGE_CONFIG": "",
+    "IS_PR_ORG_FILTER": "False",
+    "PRIORITY_LEVEL": "[\r\n  \"HIGHT\",\r\n  \"MEDIUM\"\r\n]",
+    "isGoogleCanledar": "True",
+    "VISIBLE_CONTROL": "[\r\n  \"PRIORITY_LEVEL_ID\",\r\n  \"PROPORTION\",\r\n  \"TASK_NAME\",\r\n  \"EX_STR_1\",\r\n  \"PLAN_START_DATE\",\r\n  \"PLAN_END_DATE\",\r\n  \"PLAN_HOURS\",\r\n  \"FIX_PRICE\",\r\n  \"START_DATE\",\r\n  \"END_DATE\",\r\n  \"HOURS\",\r\n  \"TOTAL_AMOUNT\",\r\n  \"PR_ORGANIZATION_ID_ASSIGN_PR\",\r\n  \"EMPLOYEE_ID_ASSIGN_PR\",\r\n  \"EMPLOYEE_ID_ASSIGN_EM\",\r\n  \"EMPLOYEE_ID_LIST\",\r\n  \"PERCENT_COMPLETE_SEA\",\r\n  \"QUALITY_COMPLETE_SEA\",\r\n  \"COMMENT_TASK\",\r\n  \"PERCENT_COMPLETE\",\r\n  \"QUALITY_COMPLETE\",\r\n  \"COMMENTS\"\r\n]",
+    "isAssignByTPB": "True"
+  },
+  "MNU_V1_TASK_RECEIVE": {
+    "STORAGE_CONFIG": "",
+    "IS_PR_ORG_FILTER": "False",
+    "PRIORITY_LEVEL": "[\r\n  \"HIGHT\",\r\n  \"MEDIUM\"\r\n]",
+    "VISIBLE_CONTROL": "[\r\n  \"PRIORITY_LEVEL_ID\",\r\n  \"PROPORTION\",\r\n  \"TASK_NAME\",\r\n  \"EX_STR_1\",\r\n  \"PLAN_START_DATE\",\r\n  \"PLAN_END_DATE\",\r\n  \"PLAN_HOURS\",\r\n  \"START_DATE\",\r\n  \"END_DATE\",\r\n  \"HOURS\",\r\n  \"PR_ORGANIZATION_ID_ASSIGN_PR\",\r\n  \"EMPLOYEE_ID_ASSIGN_PR\",\r\n  \"EMPLOYEE_ID_ASSIGN_EM\",\r\n  \"EMPLOYEE_ID_LIST\",\r\n  \"PERCENT_COMPLETE_SEA\",\r\n  \"QUALITY_COMPLETE_SEA\",\r\n  \"COMMENT_TASK\",\r\n  \"PERCENT_COMPLETE\",\r\n  \"QUALITY_COMPLETE\",\r\n  \"COMMENTS\"\r\n]",
+    "IS_UP_INPROGRESS": "True",
+    "IS_UP_FINISH": "True",
+    "IS_TPB_FORWARD": "True"
+  },
+  "MNU_TASK_DASHBOARD_INDEX": {
+    "VISIBLE_CONTROL": "[\r\n  \"cbo_project\",\r\n  \"cbo_employee\",\r\n  \"cbo_ecolumnfilter\",\r\n  \"cbo_groupproject\",\r\n  \"cbo_grouptask\",\r\n  \"Chart_ProjectByEmployee\",\r\n  \"Chart_TaskByEmployee\"\r\n]"
+  },
+  "MNU_LEAVE_APPLICATION": {
+    "NUM_DAYOFF": "",
+    "NUM_DAYOFF_REMAIN": "",
+    "VISIBLE_CONTROL": "[\r\n  \"IS_HOLIDAY\",\r\n  \"EXCLUDE_WORKDAY_ID\",\r\n  \"SUB_EMPLOYEE_ID\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"EMPLOYEE_ID_APPROVED\",\r\n  \"DATE_CREATE\",\r\n  \"DATE_MODIFILE\",\r\n  \"NEXT_EMPLOYEE_ID\"\r\n]",
+    "DIFF_APPROVED": "False",
+    "DIFF_CANCEL": "True",
+    "isload_collapse": "True"
+  },
+  "MNU_APPLY_LEAVES": {
+    "NUM_DAYOFF": "",
+    "NUM_DAYOFF_REMAIN": "",
+    "VISIBLE_CONTROL": "[\r\n  \"IS_HOLIDAY\",\r\n  \"EXCLUDE_WORKDAY_ID\",\r\n  \"SUB_EMPLOYEE_ID\",\r\n  \"NEXT_EMPLOYEE_ID\",\r\n  \"LEAVE_DATE_2\",\r\n  \"leaveinfo2\"\r\n]",
+    "is_employeeSubPrORG": "True"
+  },
+  "MNU_APPLY_OVERTIME": {
+    "LIST_HIDE_ITEM": "[\r\n  \"shift\"\r\n]",
+    "LIST_SHOW_ITEM": "[]",
+    "HIDE_NOTIFI": "0",
+    "VISIBLE_CONTROL": "[\r\n  \"EMPLOYEE_NAME\",\r\n  \"JOB_TRAN_STATUS_ID\",\r\n  \"START_DATE\",\r\n  \"TIME_IN\",\r\n  \"TIME_OUT\",\r\n  \"OT_BREAK\",\r\n  \"HOUR_OT\",\r\n  \"COMMENT\",\r\n  \"NEXT_EMPLOYEE_ID\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"EMPLOYEE_ID_APPROVED\",\r\n  \"OVER_TIME_REG\",\r\n  \"IS_DG\",\r\n  \"IS_CG\",\r\n  \"IS_CN\",\r\n  \"SHIFT_ID\",\r\n  \"IS_INCURRED\"\r\n]",
+    "is_hide_warring_otday": "1"
+  },
+  "MNU_OVERTIME_APPLICATION": {
+    "VS_NOTIFI": "0",
+    "VISIBLE_CONTROL": "[\r\n  \"EMPLOYEE_NAME\",\r\n  \"SHIFT_ID\",\r\n  \"START_DATE\",\r\n  \"TIME_IN\",\r\n  \"TIME_OUT\",\r\n  \"OT_BREAK\",\r\n  \"OVER_TIME_REG\",\r\n  \"HOUR_OT\",\r\n  \"COMMENT\",\r\n  \"JOB_TRAN_STATUS_NAME\",\r\n  \"DATE_CREATE\",\r\n  \"MODIFIED_DATE\",\r\n  \"NEXT_EMPLOYEE_ID\"\r\n]",
+    "DIFF_APPROVED": "True",
+    "DIFF_CANCEL": "True",
+    "isload_collapse": "True",
+    "is_hide_warring_otday": "1"
+  },
+  "Recruitment.HoSoNew": {
+    "STORAGE_CONFIG": "",
+    "VS_AR": "[\r\n  \"CANDIDATES_NAME\",\r\n  \"DOB\",\r\n  \"ETHNICS_ID\",\r\n  \"NATIONALITY_ID\",\r\n  \"ORIGIN_PLACE\",\r\n  \"SEX\",\r\n  \"HEIGHT\",\r\n  \"WEIGHT\",\r\n  \"HEALTH_STATUS\",\r\n  \"BLOOD_TYPE\",\r\n  \"HEALTH_LEVEL\",\r\n  \"YEAR_OF_EXPERIENCE\",\r\n  \"EDUCATION_ID\",\r\n  \"SOCIAL_BOOK_NO\",\r\n  \"SOCIAL_BOOK_ISSUE_DATE\",\r\n  \"SOCIAL_BOOK_ISSUE_PLACE\",\r\n  \"IDENTITY_NO\",\r\n  \"IDENTITY_ISSUE_DATE\",\r\n  \"IDENTITY_ISSUE_PLACE\",\r\n  \"CAN_TX_A3\",\r\n  \"PERSONAL_TAXCODE\",\r\n  \"P_ADDRESS\",\r\n  \"T_ADDRESS\",\r\n  \"MARITAL_STATUS_ID\",\r\n  \"CAN_TX_A2\",\r\n  \"CAN_TX_A1\",\r\n  \"HOME_PHONE\",\r\n  \"CAN_DT_A1\",\r\n  \"SALARY_REQUEST\",\r\n  \"REC_CHANNEL_ID\",\r\n  \"REC_CHANNEL_DETAIL\",\r\n  \"CAN_TX_A4\",\r\n  \"CAN_TX_A5\",\r\n  \"ORIGIN_PLACE_CHOOSE\",\r\n  \"P_HAMLET\",\r\n  \"P_COMMUNES_ID\",\r\n  \"T_HAMLET\",\r\n  \"T_COMMUNES_ID\",\r\n  \"KIEM_TRA_CCCD\",\r\n  \"CANDIDATES_OTHER\"\r\n]",
+    "VS1_AR": "[\r\n  \"EDUCATION_ID\",\r\n  \"SCHOOL_NAME\",\r\n  \"YEAR_START\",\r\n  \"YEAR_END\",\r\n  \"SPECIALIZATION_ID\",\r\n  \"SPECIALIZATION\",\r\n  \"HR_TRANING_FORM_ID\",\r\n  \"RESULTS\",\r\n  \"COMMENTS\"\r\n]",
+    "VS3_AR": "[\r\n  \"COMPANY_NAME\",\r\n  \"POSITION\",\r\n  \"ADDRESS_WORK\",\r\n  \"START_WORK\",\r\n  \"END_WORK\",\r\n  \"MANAGE_NAME\",\r\n  \"MOBIPHONE\",\r\n  \"SALARY_AMOUNT_MAX\",\r\n  \"REASON_QUIT3\",\r\n  \"JOB_DESCRIPTION\"\r\n]",
+    "VSCEC_AR": "[\r\n  \"CONTACT_NAME\",\r\n  \"RELATIONSHIP_ID\",\r\n  \"RELATIONSHIP\",\r\n  \"CONTACT_DOB\",\r\n  \"CONTACT_SEX\",\r\n  \"MOBILE_PHONE\",\r\n  \"EMAIL\",\r\n  \"WORK_PLACE\",\r\n  \"ADDRESS\",\r\n  \"RESIDENCE\",\r\n  \"IS_DIE\",\r\n  \"YEAR_DIE\",\r\n  \"IS_PIT_REDUCTION\",\r\n  \"PROFESSION_POSITON\",\r\n  \"COMMENT\"\r\n]",
+    "DEF_PLAY": "[\r\n  \"VS1\",\r\n  \"VS3\",\r\n  \"VSCEC\",\r\n  \"VS2\",\r\n  \"VSCQ\",\r\n  \"VSCDD\",\r\n  \"VSQrCode\"\r\n]",
+    "VS2_AR": "[\r\n  \"CERTIFICATION\",\r\n  \"OBTAIN_DATE\",\r\n  \"EXPIRE_DATE\",\r\n  \"PLACE_OF_ISSUE\",\r\n  \"RESULT_CERTIFICATION\",\r\n  \"COMMENTS\",\r\n  \"SPECIALIZED\",\r\n  \"CERTIFICATION_ID\",\r\n  \"SPECIALIZED_ID\"\r\n]",
+    "VSCDD_AR": "[\r\n  \"IS_COMPLETE\",\r\n  \"PROFILE\",\r\n  \"PROFILE_REQUIRE\",\r\n  \"PROFILE_HAND_IN\",\r\n  \"COMMENTS\"\r\n]"
+  },
+  "MNU_HR_LEAVE_BY_HOUR": {
+    "VISIBLE_CONTROL": "[\r\n  \"EMPLOYEE_ID\",\r\n  \"LEAVE_REASON_ID\",\r\n  \"RQ_DAY_START\",\r\n  \"RQ_END_START\",\r\n  \"LEAVE_HOUR\",\r\n  \"JOB_TRAN_STATUS_ID\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"EMPLOYEE_ID_APPROVED\",\r\n  \"COMMENTS\",\r\n  \"DATE_MODIFILE\",\r\n  \"DATE_CREATED\",\r\n  \"NEXT_EMPLOYEE_ID\"\r\n]",
+    "DIFF_APPROVED": "True",
+    "DIFF_CANCEL": "True",
+    "isload_collapse": "True"
+  },
+  "ung-tuyen": {
+    "STORAGE_CONFIG": "",
+    "VS_AR": "[\r\n  \"CANDIDATES_NAME\",\r\n  \"DOB\",\r\n  \"ETHNICS_ID\",\r\n  \"NATIONALITY_ID\",\r\n  \"ORIGIN_PLACE\",\r\n  \"SEX\",\r\n  \"HEIGHT\",\r\n  \"WEIGHT\",\r\n  \"HEALTH_STATUS\",\r\n  \"BLOOD_TYPE\",\r\n  \"HEALTH_LEVEL\",\r\n  \"YEAR_OF_EXPERIENCE\",\r\n  \"EDUCATION_ID\",\r\n  \"SOCIAL_BOOK_NO\",\r\n  \"SOCIAL_BOOK_ISSUE_DATE\",\r\n  \"SOCIAL_BOOK_ISSUE_PLACE\",\r\n  \"IDENTITY_NO\",\r\n  \"IDENTITY_ISSUE_DATE\",\r\n  \"IDENTITY_ISSUE_PLACE\",\r\n  \"CAN_TX_A3\",\r\n  \"PERSONAL_TAXCODE\",\r\n  \"P_ADDRESS\",\r\n  \"T_ADDRESS\",\r\n  \"MARITAL_STATUS_ID\",\r\n  \"CAN_TX_A2\",\r\n  \"CAN_TX_A1\",\r\n  \"HOME_PHONE\",\r\n  \"CAN_DT_A1\",\r\n  \"SALARY_REQUEST\",\r\n  \"REC_CHANNEL_ID\",\r\n  \"REC_CHANNEL_DETAIL\",\r\n  \"CAN_TX_A4\",\r\n  \"CAN_TX_A5\",\r\n  \"CANDIDATES_OTHER\",\r\n  \"RELIGION_ID\",\r\n  \"CAN_DT_A3\",\r\n  \"CAN_TX_B3\",\r\n  \"SPECIALIZATION\",\r\n  \"CAN_TX_B1\"\r\n]",
+    "VS1_AR": "[\r\n  \"EDUCATION_ID\",\r\n  \"SCHOOL_NAME\",\r\n  \"YEAR_START\",\r\n  \"YEAR_END\",\r\n  \"SPECIALIZATION_ID\",\r\n  \"SPECIALIZATION\",\r\n  \"HR_TRANING_FORM_ID\",\r\n  \"RESULTS\",\r\n  \"COMMENTS\"\r\n]",
+    "VS2_AR": "[\r\n  \"CERTIFICATION\",\r\n  \"SPECIALIZED\",\r\n  \"OBTAIN_DATE\",\r\n  \"EXPIRE_DATE\",\r\n  \"PLACE_OF_ISSUE\",\r\n  \"RESULT_CERTIFICATION\",\r\n  \"COMMENTS\"\r\n]",
+    "VS3_AR": "[\r\n  \"COMPANY_NAME\",\r\n  \"POSITION\",\r\n  \"ADDRESS_WORK\",\r\n  \"START_WORK\",\r\n  \"END_WORK\",\r\n  \"MANAGE_NAME\",\r\n  \"MOBIPHONE\",\r\n  \"SALARY_AMOUNT_MAX\",\r\n  \"REASON_QUIT3\",\r\n  \"JOB_DESCRIPTION\"\r\n]",
+    "VSCEC_AR": "[\r\n  \"CONTACT_NAME\",\r\n  \"RELATIONSHIP_ID\",\r\n  \"RELATIONSHIP\",\r\n  \"CONTACT_DOB\",\r\n  \"CONTACT_SEX\",\r\n  \"MOBILE_PHONE\",\r\n  \"EMAIL\",\r\n  \"WORK_PLACE\",\r\n  \"ADDRESS\",\r\n  \"RESIDENCE\",\r\n  \"IS_DIE\",\r\n  \"YEAR_DIE\",\r\n  \"IS_PIT_REDUCTION\",\r\n  \"PROFESSION_POSITON\",\r\n  \"COMMENT\"\r\n]",
+    "VSCDD_AR": "[\r\n  \"IS_COMPLETE\",\r\n  \"PROFILE\",\r\n  \"PROFILE_REQUIRE\",\r\n  \"PROFILE_HAND_IN\",\r\n  \"COMMENTS\"\r\n]",
+    "DEF_PLAY": "[\r\n  \"VS1\",\r\n  \"VS2\",\r\n  \"VS3\",\r\n  \"VSCEC\",\r\n  \"VSCQ\",\r\n  \"VSCDD\",\r\n  \"VSQrCode\"\r\n]"
+  },
+  "MNU_APPLY_RECRUITMENT_JOB": {
+    "STORAGE_CONFIG": "",
+    "OnOff_Expense": "False",
+    "OnOff_JobTran": "False",
+    "OnOff_interview": "False"
+  },
+  "MNU_HR_RECRUITMENT_JOB": {
+    "STORAGE_CONFIG": "",
+    "OnOff_Expense": "False"
+  },
+  "MNU_TASK_REPORT_REMIND": {
+    "VISIBLE_CONTROL": "[\r\n  \"cbo_project\",\r\n  \"cbo_employee\"\r\n]"
+  },
+  "MNU_APPLY_OVERTIME_REGISTER": {
+    "isImportApproved": "False",
+    "VISIBLE_CONTROL": "[\r\n  \"SHIFT_ID\",\r\n  \"START_DATE\",\r\n  \"TIME_IN\",\r\n  \"TIME_OUT\",\r\n  \"OVER_TIME_REG\",\r\n  \"OT_BREAK\",\r\n  \"COMMENT\",\r\n  \"IS_INCURRED\",\r\n  \"EMPLOYEE_ID_LIST\",\r\n  \"IS_DG\",\r\n  \"IS_CG\",\r\n  \"IS_CN\"\r\n]"
+  },
+  "MNU_LEAVE_BY_HOUR_APPLY": {
+    "VISIBLE_CONTROL": "[\r\n  \"EMPLOYEE_ID\",\r\n  \"LEAVE_REASON_ID\",\r\n  \"RQ_DAY_START\",\r\n  \"RQ_END_START\",\r\n  \"LEAVE_HOUR\",\r\n  \"JOB_TRAN_STATUS_ID\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"EMPLOYEE_ID_APPROVED\",\r\n  \"COMMENTS\",\r\n  \"NEXT_EMPLOYEE_ID\"\r\n]"
+  },
+  "MNU_SHOW_MEETING_ROOM": {
+    "VS_NOTIFI": "",
+    "VISIBLE_CONTROL": "[\r\n  \"DATE\",\r\n  \"JOB_TRAN_STATUS_ID\",\r\n  \"TIME_IN\",\r\n  \"TIME_OUT\",\r\n  \"TITLE\",\r\n  \"CONTENT\",\r\n  \"COMMENTS\",\r\n  \"IS_PUBLIC\",\r\n  \"DATE_MEETING\",\r\n  \"EMPLOYEE_NAME\",\r\n  \"MEETING_TYPE\",\r\n  \"ROOM_ID\",\r\n  \"LEADER_ID\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"EMPLOYEE_ID_APPROVED\",\r\n  \"ROOM_ID_LIST\",\r\n  \"EMPLOYEE_ID_LIST\",\r\n  \"LIST_PR_ORGANIZATION_ID\",\r\n  \"DETAIL_MEETING\",\r\n  \"SERVICE_MEETING\",\r\n  \"DINING_ROOM\",\r\n  \"UNIT\",\r\n  \"CATEGORY\",\r\n  \"GUEST_QUANTITY\",\r\n  \"PR_ORGANIZATION_NAME\"\r\n]",
+    "STORAGE_CONFIG": "",
+    "IS_USE_APPROVE": "1",
+    "GROUP_MANAGER_ID": "",
+    "MEETING_TYPE": "",
+    "MEETING_TYPE_LIST": "MEETING_ROOM,MEETING_GUEST_ROOM",
+    "GROUP_BDH_ID": "",
+    "IS_PR_ORG_FILTER": "False",
+    "IS_PR_CHILD_ORG_FILTER": "False",
+    "isGoogleCanledar": "False",
+    "isSendZalo": "False",
+    "DISPLAY_FROM": "7",
+    "DISPLAY_TO": "24",
+    "DIFF_APPROVED": "False",
+    "DIFF_CANCEL": "False"
+  },
+  "MNU_ACCEPT_MEETING_ROOM": {
+    "VS_NOTIFI": "",
+    "VISIBLE_CONTROL": "[\r\n  \"DATE\",\r\n  \"JOB_TRAN_STATUS_ID\",\r\n  \"TIME_IN\",\r\n  \"TIME_OUT\",\r\n  \"TITLE\",\r\n  \"CONTENT\",\r\n  \"COMMENTS\",\r\n  \"IS_PUBLIC\",\r\n  \"DATE_MEETING\",\r\n  \"EMPLOYEE_NAME\",\r\n  \"MEETING_TYPE\",\r\n  \"ROOM_ID\",\r\n  \"LEADER_ID\",\r\n  \"EMPLOYEE_ID_CHECK\",\r\n  \"EMPLOYEE_ID_APPROVED\",\r\n  \"CONTENT\",\r\n  \"ROOM_ID_LIST\",\r\n  \"EMPLOYEE_ID_LIST\",\r\n  \"LIST_PR_ORGANIZATION_ID\",\r\n  \"DETAIL_MEETING\",\r\n  \"SERVICE_MEETING\",\r\n  \"DINING_ROOM\",\r\n  \"UNIT\",\r\n  \"CATEGORY\"\r\n]",
+    "DIFF_APPROVED": "True",
+    "DIFF_CANCEL": "True",
+    "STORAGE_CONFIG": "",
+    "IS_USE_APPROVE": "1",
+    "GROUP_MANAGER_ID": "",
+    "MEETING_TYPE": "",
+    "MEETING_TYPE_LIST": "MEETING_ROOM,MEETING_GUEST_ROOM",
+    "GROUP_BDH_ID": "",
+    "IS_PR_ORG_FILTER": "False",
+    "IS_PR_CHILD_ORG_FILTER": "False",
+    "isGoogleCanledar": "False",
+    "isSendZalo": "True"
+  },
+  "MNU_RP_PERSON_WORK": {
+    "COLUMN_OT": "",
+    "VISIBLE_CONTROL": "[\r\n  \"DATE_WORK\",\r\n  \"DATE_RQ\",\r\n  \"STATUS_NAME\",\r\n  \"COMMENT_RQ\",\r\n  \"EMPLOYEE_ID_FB\",\r\n  \"COMMENT_FB\"\r\n]",
+    "REPORT_ID": "RPT_TIMESHEET_TOTAL_MONTH_V4_PIVOT_BP_ALL"
+  }
+}

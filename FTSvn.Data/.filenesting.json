@@ -1,0 +1,102 @@
+{
+  "dependentFileProviders": {
+    "add": {
+      "fileToFile": {
+        "add": {
+          "Sec_UserRepository.cs": [
+            "ISec_UserRepository.cs"
+          ],
+          "Sec_App_DeviceRepository.cs": [
+            "ISec_App_DeviceRepository.cs"
+          ],
+          "Sec_User_Device_SessionRepository.cs": [
+            "ISec_User_Device_SessionRepository.cs"
+          ],
+          "Hr_Training_EmployeeRepository.cs": [
+            "IHr_Training_EmployeeRepository.cs"
+          ],
+          "Hr_Position_OrganizationRepository.cs": [
+            "IHr_Position_OrganizationRepository.cs"
+          ],
+          "Hr_Employee_StatusRepository.cs": [
+            "IHr_Employee_StatusRepository.cs"
+          ],
+          "Hr_Employee_HistoryRepository.cs": [
+            "IHr_Employee_HistoryRepository.cs"
+          ],
+          "Hr_Employee_EducationRepository.cs": [
+            "IHr_Employee_EducationRepository.cs"
+          ],
+          "Hr_Employee_HealthRepository.cs": [
+            "IHr_Employee_HealthRepository.cs"
+          ],
+          "Hr_CertificationRepository.cs": [
+            "IHr_CertificationRepository.cs"
+          ],
+          "Hr_Employee_CertificationRepository.cs": [
+            "IHr_Employee_CertificationRepository.cs"
+          ],
+          "Hr_Profile_ExitRepository.cs": [
+            "IHr_Profile_ExitRepository.cs"
+          ],
+          "Hr_Employee_Emergency_ContactRepository.cs": [
+            "IHr_Employee_Emergency_ContactRepository.cs"
+          ],
+          "Sys_GridInfo_WebRepository.cs": [
+            "ISys_GridInfo_WebRepository.cs"
+          ],
+          "Hr_Employee_ImagesRepository.cs": [
+            "IHr_Employee_ImagesRepository.cs"
+          ],
+          "MobileMenuRepository.cs": [
+            "IMobileMenuRepository.cs"
+          ],
+          "Asm_AssetRepository.cs": [
+            "IAsm_AssetRepository.cs"
+          ],
+          "Sys_Password_HistoryRepository.cs": [
+            "ISys_Password_HistoryRepository.cs"
+          ],
+          "Sec_Permission_NewRepository.cs": [
+            "ISec_Permission_NewRepository.cs"
+          ],
+          "Project_IncosafRepository.cs": [
+            "IProject_IncosafRepository.cs"
+          ],
+          "Pr_OrganizationRepository.cs": [
+            "IPr_OrganizationRepository.cs"
+          ],
+          "Hr_Project_JobRepository.cs": [
+            "IHr_Project_JobRepository.cs"
+          ],
+          "Dm_ProvincesRepository.cs": [
+            "IDm_ProvincesRepository.cs"
+          ],
+          "Dm_DistrictsRepository.cs": [
+            "IDm_DistrictsRepository.cs"
+          ],
+          "Dm_CommunesRepository.cs": [
+            "IDm_CommunesRepository.cs"
+          ],
+          "Dm_Pr_Hr_OrganizationRepository.cs": [
+            "IDm_Pr_Hr_OrganizationRepository.cs"
+          ],
+          "Dm_JobRepository.cs": [
+            "IDm_JobRepository.cs"
+          ],
+          "Dm_Address_VersionRepository.cs": [
+            "IDm_Address_VersionRepository.cs"
+          ],
+          "Hr_Employee_ContractRepository.cs": [
+            "IHr_Employee_ContractRepository.cs"
+          ],
+          "Hr_Time_Checkinout_MapRepository.cs": [ "IHr_Time_Checkinout_MapRepository.cs" ],
+          "Hr_Employee_Leave_AboutRepository.cs": [ "IHr_Employee_Leave_AboutRepository.cs" ],
+          "Hr_Employee_LeaveRepository.cs": [ "IHr_Employee_LeaveRepository.cs" ],
+          "Dm_Hr_Leave_ReasonRepository.cs": [ "IDm_Hr_Leave_ReasonRepository.cs" ],
+          "Hr_Time_Work_V4Repository.cs": [ "IHr_Time_Work_V4Repository.cs" ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,533 @@
+﻿@using FTSvnWeb.Server.Pages.Auth
+@using Share.Sys
+@inherits LayoutComponentBase
+@{
+    bool IsCheckUserByDomain = false;
+    //bool IsCheckUserByDomain = ftsMain.IsCheckUserByDomain;
+
+    bool Show_UserOnline = bool.TryParse(Configuration["AppSettings:SHOW_USER_ONLINE"], out var result_online) && result_online;
+    // try { Show_UserOnline = Convert.ToInt32(systemVars.GetSystemVars("SHOW_USER_ONLINE").ToString()) != 0 ? true : false; } catch (Exception) { }
+
+    bool isShowlang = bool.TryParse(Configuration["AppSettings:CHANGE_LANG_ON_SITE"], out var result_onsite) && result_onsite;
+
+    var hostname = HttpContextAccessor.HttpContext?.Request.Host.Host;
+    var rawUrl = HttpContextAccessor.HttpContext?.Request.Path + HttpContextAccessor.HttpContext?.Request.QueryString;
+    System.Data.DataTable Dm_Job_Tran = new System.Data.DataTable();
+    try
+    {
+        //Dm_Job_Tran = Session.Dm_Job_Tran;
+        // if (Session["DM_JOB_TRAN"] != null)
+        // {
+        //     Dm_Job_Tran = Session["DM_JOB_TRAN"] as System.Data.DataTable;
+        // }
+    }
+    catch (Exception) { }
+    bool chat_ai_feature_enabled = false;
+    //try { chat_ai_feature_enabled = Convert.ToInt32(systemVars.GetSystemVars("CHAT_AI_FEATURE_ENABLED").ToString()) != 0 ? true : false; } catch (Exception) { }
+
+    string TwoLoginDoMain = "0";
+    // try
+    // {
+    //     TwoLoginDoMain = systemVars.GetSystemVars("IS_NO_LOGIN").ToString();
+    // }
+}
+<div style="display:none">
+    <label class="cls-job" id="MSG_ISLOGIN_FAIL" tkey="MSG_ISLOGIN_FAIL" style="display:none;">Hệ thống ngắt kết nối do phiên giao dịch hết hạn hoặc chưa đăng nhập</label>
+    <label class="cls-job" id="MSG_INVALD_EMAIL_SUBJECT" tkey="MSG_INVALD_EMAIL_SUBJECT" style="display:none;">Chưa cấu hình tiêu đề mail</label>
+    <label class="cls-job" id="MSG_INVALD_EMAIL_CONTENT" tkey="MSG_INVALD_EMAIL_CONTENT" style="display:none;">Chưa cấu hình nội dung email</label>
+    <label class="cls-job" id="MSG_TRANSACTION_VEHICLE_COMFIRM_FINISH" tkey="MSG_TRANSACTION_VEHICLE_COMFIRM_FINISH">Phương tiện di chuyển đã đc xác nhận</label>
+    <label class="cls-job" id="MSG_VEHICLE_NOT_APPROVED_YET" tkey="MSG_VEHICLE_NOT_APPROVED_YET">Đơn chưa duyệt! Phương tiện không được xác nhận</label>
+    <label class="cls-job" id="MSG_YOU_NOT_VEHICLE_COMFIRM" tkey="MSG_YOU_NOT_VEHICLE_COMFIRM">Bạn không có quyền xác nhận Phương tiện</label>
+    <label class="cls-job" id="MSG_VEHICLE_COMFIRM_SUCCESS" tkey="MSG_VEHICLE_COMFIRM_SUCCESS">Xác nhận phương tiện đã di chuyển</label>
+    <label class="cls-job" id="msg_viewonly" tkey="msg_viewonly">(Chỉ xem)</label>
+    <label class="cls-job" id="pla_choose" tkey="pla_choose">Choose...</label>
+    <label class="cls-job" id="MSG_SESSION_TIMEOUT" tkey="MSG_SESSION_TIMEOUT">Phiên Làm việc đã hết hạn. Vui lòng đăng nhập lại!</label>
+    <label class="cls-job" id="lbl_JobMore" tkey="lbl_JobMore">Xem nhiều hơn...</label>
+    <label class="cls-job" id="btn_taskview" tkey="btn_taskview">View</label>
+    <label class="cls-job" id="lbl_btn_ok" tkey="lbl_btn_ok">OK</label>
+    <label class="cls-job" id="lbl_btn_cancel" tkey="lbl_btn_cancel">CANCEL</label>
+    <label class="cls-job" id="lbl_SignOF" tkey="lbl_SignOF">Chữ ký của:</label>
+    <label class="cls-job" id="lbl_SignEm" tkey="lbl_SignEm">Người ký:</label>
+    <label class="cls-job" id="lbl_SignStyle" tkey="lbl_SignStyle">Kiểu ký:</label>
+    <label class="cls-job" id="lbl_SignDigital" tkey="lbl_SignDigital">Chữ ký số:</label>
+    <label class="cls-job" id="lbl_altSignature" tkey="lbl_altSignature">Chọn ký</label>
+    <label class="cls-job" id="altSignatureCancel" tkey="altSignatureCancel">Bỏ qua</label>
+    <label class="cls-job" id="altSignatureSubmit" tkey="altSignatureSubmit">Đồng ý</label>
+    <label class="cls-job" id="setup_show_name_other" tkey="setup_show_name_other">0</label>
+    <label class="cls-job" id="FORM_TO" tkey="FORM_TO">@tkey?["FORM_TO", "Từ ... Đến"]</label>
+    <label class="cls-job" id="ALL_YEAR" tkey="ALL_YEAR">@tkey?["ALL_YEAR", "Cả năm"]</label>
+    <label class="cls-job" id="QYI" tkey="QYI">@tkey?["QYI", "Quý I"]</label>
+    <label class="cls-job" id="QYII" tkey="QYII">@tkey?["QYII", "Quý II"]</label>
+    <label class="cls-job" id="QYIII" tkey="QYIII">@tkey?["QYIII", "Quý III"]</label>
+    <label class="cls-job" id="QYIV" tkey="QYIV">@tkey?["QYIV", "Quý IV"]</label>
+    <label class="cls-job" id="F_SIX_MONTH" tkey="F_SIX_MONTH">@tkey?["F_SIX_MONTH", "Nửa năm đầu"]</label>
+    <label class="cls-job" id="L_SIX_MONTH" tkey="L_SIX_MONTH">@tkey?["L_SIX_MONTH", "Nửa năm cuối"]</label>
+    <label class="cls-job" id="MONTH_1" tkey="MONTH_1">@tkey?["MONTH_1", "Tháng 1"]</label>
+    <label class="cls-job" id="MONTH_2" tkey="MONTH_2">@tkey?["MONTH_2", "Tháng 2"]</label>
+    <label class="cls-job" id="MONTH_3" tkey="MONTH_3">@tkey?["MONTH_3", "Tháng 3"]</label>
+    <label class="cls-job" id="MONTH_4" tkey="MONTH_4">@tkey?["MONTH_4", "Tháng 4"]</label>
+    <label class="cls-job" id="MONTH_5" tkey="MONTH_5">@tkey?["MONTH_5", "Tháng 5"]</label>
+    <label class="cls-job" id="MONTH_6" tkey="MONTH_6">@tkey?["MONTH_6", "Tháng 6"]</label>
+    <label class="cls-job" id="MONTH_7" tkey="MONTH_7">@tkey?["MONTH_7", "Tháng 7"]</label>
+    <label class="cls-job" id="MONTH_8" tkey="MONTH_8">@tkey?["MONTH_8", "Tháng 8"]</label>
+    <label class="cls-job" id="MONTH_9" tkey="MONTH_9">@tkey?["MONTH_9", "Tháng 9"]</label>
+    <label class="cls-job" id="MONTH_10" tkey="MONTH_10">@tkey?["MONTH_10", "Tháng 10"]</label>
+    <label class="cls-job" id="MONTH_11" tkey="MONTH_11">@tkey?["MONTH_11", "Tháng 11"]</label>
+    <label class="cls-job" id="MONTH_12" tkey="MONTH_12">@tkey?["MONTH_12", "Tháng 12"]</label>
+    @* <label class="cls-job" id="lbl_cont_stepNow" tkey="lbl_cont_stepNow">@Html.Raw(tkey.value("Job.STEPNOW", Joblang["STEPNOW"]))</label>
+        <label class="cls-job" id="lbl_cont_stepAlt" tkey="lbl_cont_stepAlt">@Html.Raw(tkey.value("Job.STEPALT", Joblang["STEPALT"]))</label>
+        <label class="cls-job" id="lbl_refresh_process" tkey="lbl_refresh_process">@Html.Raw(tkey.value("Job.lbl_refresh_process", string.Empty))</label> *@
+    @{
+        if (Dm_Job_Tran != null && Dm_Job_Tran.Rows.Count > 0)
+        {
+            foreach (System.Data.DataRow row in Dm_Job_Tran.Rows)
+            {
+                // string key = "num_" + row["JOB_TRAN_ID"].ToString();
+                // string value = tkey.value("Job." + key, row["JOB_TRAN_NAME"].ToString());
+                // <label class="cls-job" id="@key" tkey="@key">@Html.Raw(value)</label>
+            }
+        }
+    }
+</div>
+<!-- Dịch thông báo Job -->
+<div id="divProgress" style="display: none; justify-content: center; align-items: center; flex-direction: column; width: 100vw; height: 100vh; position: absolute; background-color: #ece7e726; z-index: 99999; "></div>
+<div id="divDataPlatform" style="display: none; justify-content: center; align-items: center; flex-direction: column; width: 100vw; height: 100vh; position: absolute; background-color: #ece7e726; z-index: 99999; "></div>
+<div class="switcher-wrapper">
+    <div class="demo_changer">
+        <div class="form_holder sidebar-right1 ps ps--active-y">
+            <div class="row">
+                <div class="predefined_styles">
+                    <div class="swichermainleft" style="display:none;">
+                        <h4><a class="f-w-bold jc-center switch-trigger" onclick="document.getElementById('sidebar-logo-mini').click()">Logo Mini</a></h4>
+                        <div class="ps-3 pr-3 pt-3">
+                            <a class="switch-trigger active-logo-mini p-0"
+                            style="height: 100%;display: flex;align-items: center;justify-content: center;">
+                                <img id="preview-logo-mini" src="" style="height: 48px; width: 48px;">
+                            </a>
+                            <input id="sidebar-logo-mini" class="d-none" type="file" accept="image/*" />
+                        </div>
+                    </div>
+                    <div class="swichermainleft" style="display:none;">
+                        <h4><a class="f-w-bold jc-center switch-trigger" onclick="document.getElementById('sidebar-logo-normal').click()">Logo Normal</a></h4>
+                        <div class="ps-3 pr-3 pt-3">
+                            <a class="switch-trigger active-logo-normal p-0"
+                            style="height: 100%;display: flex;align-items: center;justify-content: center;">
+                                <img id="preview-logo-normal" src="" style="height: 44px; width: 140px;">
+                            </a>
+                            <input id="sidebar-logo-normal" class="d-none" type="file" accept="image/*" />
+                        </div>
+                    </div>
+                    <div class="swichermainleft">
+                        <h4 tkey="lbl_translate">Translate</h4>
+                        <div class="ps-3 pr-3 pt-3">
+                            <a id="btnOpeConfigLang" class="btn ripple btn-success btn-block" tkey="btnOpeConfigLang">Mở màn hình dịch</a>
+                            <div class="switch_section p-3">
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="btnRightClickLang" class="onofftranslate-label me-auto" tkey="lbl_onofftranslate">Dịch ngôn ngữ khi kích chuột phải</label>
+                                    <div class="onofftranslate">
+                                        <input type="checkbox" name="btnRightClickLang" id="btnRightClickLang" class="onofftranslate-checkbox" style="width:16px;height:16px;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swichermainleft">
+                        <h4>Theme Layout</h4>
+                        <div class="skin-body">
+                            <div class="switch_section p-3">
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="bg-theme-1" class="onoffswitch2-label me-auto">Light Theme</label>
+                                    <div class="onoffswitch2">
+                                        <input type="radio" name="bg-theme" id="bg-theme-1" class="onoffswitch2-checkbox" checked="" value="light-mode">
+                                    </div>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="bg-theme-2" class="onoffswitch2-label me-auto">Dark Theme</label>
+                                    <div class="onoffswitch2">
+                                        <input type="radio" name="bg-theme" id="bg-theme-2" class="onoffswitch2-checkbox" value="dark-mode" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swichermainleft">
+                        <h4>Header Styles Mode</h4>
+                        <div class="skin-body">
+                            <div class="switch_section p-3">
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="bg-header-1" class="onoffswitch2-label me-auto">Light Header</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="bg-style-header" id="bg-header-1" class="onoffswitch2-checkbox" checked="" value="light-header" />
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="bg-header-2" class="onoffswitch2-label me-auto">Color Header</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="bg-style-header" id="bg-header-2" class="onoffswitch2-checkbox" value="color-header" />
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="bg-header-3" class="onoffswitch2-label me-auto">Dark Header</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="bg-style-header" id="bg-header-3" class="onoffswitch2-checkbox" value="dark-header" />
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="bg-header-4" class="onoffswitch2-label me-auto">Gradient Header</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="bg-style-header" id="bg-header-4" class="onoffswitch2-checkbox" value="gradient-header" />
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swichermainleft">
+                        <h4>Leftmenu Styles Mode</h4>
+                        <div class="skin-body">
+                            <div class="switch_section p-3">
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="bg-menu-1" class="onoffswitch2-label me-auto">Light Menu</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="bg-style-menu" id="bg-menu-1" class="onoffswitch2-checkbox" value="light-menu" />
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="bg-menu-2" class="onoffswitch2-label me-auto">Color Menu</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="bg-style-menu" id="bg-menu-2" class="onoffswitch2-checkbox" value="color-menu" />
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="bg-menu-3" class="onoffswitch2-label me-auto">Dark Menu</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="bg-style-menu" id="bg-menu-3" class="onoffswitch2-checkbox" checked="" value="dark-menu" />
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="bg-menu-4" class="onoffswitch2-label me-auto">Gradient Menu</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="bg-style-menu" id="bg-menu-4" class="onoffswitch2-checkbox" value="gradient-menu" />
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swichermainleft">
+                        <h4>Sidemenu Layout Versions</h4>
+                        <div class="skin-body">
+                            <div class="switch_section p-3">
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="sm-layout-1" class="onoffswitch2-label me-auto">Default Sidemenu</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="sm-layout" id="sm-layout-1" class="onoffswitch2-checkbox" checked="" value="default-sidemenu">
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="sm-layout-2" class="onoffswitch2-label me-auto">Closed Sidemenu</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="sm-layout" id="sm-layout-2" class="onoffswitch2-checkbox" value="closed">
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="sm-layout-3" class="onoffswitch2-label me-auto">Hover Submenu</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="sm-layout" id="sm-layout-3" class="onoffswitch2-checkbox" value="hover-submenu">
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="sm-layout-4" class="onoffswitch2-label me-auto">Hover Submenu Style1</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="sm-layout" id="sm-layout-4" class="onoffswitch2-checkbox" value="hover-submenu1">
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="sm-layout-5" class="onoffswitch2-label me-auto">Icon Overlay</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="sm-layout" id="sm-layout-5" class="onoffswitch2-checkbox" value="icon-overlay">
+                                    </a>
+                                </div>
+                                <div class="switch-toggle d-flex mt-1">
+                                    <label for="sm-layout-6" class="onoffswitch2-label me-auto">Icon Text</label>
+                                    <a class="onoffswitch2">
+                                        <input type="radio" name="sm-layout" id="sm-layout-6" class="onoffswitch2-checkbox" value="icon-text">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="jobTask" class="offcanvas offcanvas-end" tabindex="-1" data-bs-scroll="false" data-bs-backdrop="true" aria-labelledby="offcanvasRightLabel" style="width:280px;">
+        <div class="offcanvas-header" style="border-bottom: 1px solid #d6e5e9;">
+            <h5 id="jobTaskHeader" style="display: inline-flex; line-height: 24px; margin-bottom: 0;"></h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close">x</button>
+        </div>
+        <div id="jobTaskContent" class="offcanvas-body" style="padding:0;"></div>
+    </div>
+</div>
+<div class="page">
+    <div class="page-main">
+        <aside class="app-sidebar">
+            <div class="app-sidebar__logo" style="display:none;">
+                <a class="header-brand" href="javascript:void('')">
+                    <img src="" class="header-brand-img desktop-lgo logo-normal" alt="desktop-logo">
+                    <img src="" class="header-brand-img dark-logo logo-normal" alt="dark-logo">
+                    <img src="" class="header-brand-img mobile-logo logo-mini" alt="mobile-logo">
+                    <img src="" class="header-brand-img darkmobile-logo logo-mini" alt="darkmobile-logo">
+                </a>
+            </div>
+            <div class="app-sidebar3" style="margin-top:0;">
+                <div class="app-sidebar__user">
+                    <div class="dropdown user-pro-body text-center">
+                        <div class="user-pic">
+                            <img src="/graphics/faces/avatar.jpg" alt="user-img" class="avatar-xxl rounded-circle mb-1 user-photo" />
+                            <span id="refresh-fa-icon" class="fa fa-refresh" style="font-size: 20px; text-align: center; position: absolute; left: 45%; top: 37%; color: #d2d3d3; cursor: pointer;"></span>
+                        </div>
+                        <div class="user-info">
+                            <h5 class="mb-2" style="font-size:15px;">
+                                @System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(Session.EMPLOYEE_NAME)
+                            </h5>
+                            <span class="text-muted app-sidebar__user-name text-sm" style="font-size: 13px; white-space: normal;">
+                                @System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(Session.POSITION_NAME)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <NavMenu @ref="NavMenuComponent" />
+            </div>
+        </aside>
+        <div class="app-content main-content">
+            <div class="side-app">
+                <!--app header-->
+                <div class="app-header header" style="padding-top: 0.87rem; padding-bottom: 0.87rem;">
+                    <div class="container-fluid">
+                        <div class="d-flex">
+                            <a class="header-brand" href="index.html" style="display: none;">
+                                <img src="" class="header-brand-img desktop-lgo logo-normal" alt="Dayonelogo">
+                                <img src="" class="header-brand-img dark-logo logo-normal" alt="Dayonelogo">
+                                <img src="" class="header-brand-img mobile-logo logo-mini" alt="Dayonelogo">
+                                <img src="" class="header-brand-img darkmobile-logo logo-mini" alt="Dayonelogo">
+                            </a>
+                            <div class="app-sidebar__toggle" data-bs-toggle="sidebar">
+                                <a class="open-toggle" href="javascript:void('open-toggle')">
+                                    <i class="feather feather-menu"></i>
+                                </a>
+                                <a class="close-toggle" href="javascript:void('close-toggle')">
+                                    <i class="feather feather-x"></i>
+                                </a>
+                            </div>
+                            <div class="mt-0">
+                                <form class="form-inline">
+                                    <div class="search-element">
+                                        <input id="search_menu" type="search" class="form-control header-search" placeholder="Search…" aria-label="Search" tabindex="1">
+                                        <button class="btn btn-primary-color">
+                                            <i class="feather feather-search"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div><!-- SEARCH -->
+                            <div class="d-flex order-lg-2 my-auto ms-auto">
+                                <a class="nav-link my-auto icon p-0 nav-link-lg d-md-none navsearch" href="#" data-bs-toggle="search">
+                                    <i class="feather feather-search search-icon header-icon"></i>
+                                </a>
+                                @{
+                                    if (isShowlang)
+                                    {
+                                        <div class="dropdown header-flags">
+                                            <a class="nav-link icon" data-bs-toggle="dropdown">
+                                                @{
+                                                    if (!string.IsNullOrEmpty(Session.lang))
+                                                    {
+                                                        string lang = Session.lang;
+                                                        string src = "../libs/dayone/images/national/";
+                                                        if (lang == "VN") { src += "vn.svg"; }
+                                                        else if (lang == "EN") { src += "us.svg"; }
+                                                        else if (lang == "JP") { src += "jp.svg"; }
+                                                        else if (lang == "CN") { src += "cn.svg"; }
+                                                        else if (lang == "KR") { src += "kr.svg"; }
+                                                        else { src += "vn.svg"; }
+                                                        <img src="@src" class="h-24" alt="img" style="width:24px;">
+                                                    }
+                                                }
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow animated">
+                                                @{
+                                                    if (!string.IsNullOrEmpty(languageService.LanguageList))
+                                                    {
+                                                        string[] LanguageList = languageService.LanguageList.Split(',');
+                                                        foreach (string lang in LanguageList)
+                                                        {
+                                                            string fullLang = lang;
+                                                            string src = "../libs/dayone/images/national/";
+                                                            //string tkeylang = "lbl_lang_" + lang;
+                                                            if (lang == "VN") { src += "vn.svg"; }
+                                                            else if (lang == "EN") { src += "us.svg"; }
+                                                            else if (lang == "JP") { src += "jp.svg"; }
+                                                            else if (lang == "CN") { src += "cn.svg"; }
+                                                            else if (lang == "KR") { src += "kr.svg"; }
+                                                            else { src += "vn.svg"; }
+                                                            <a @onclick="() => HandleLanguageChange(lang)" @onclick:preventDefault class="dropdown-item d-flex">
+                                                                <span class="avatar  me-3 align-self-center bg-transparent"><img src="@src" alt="img" class="h-24"></span>
+                                                                <div class="d-flex"> <span class="my-auto">@fullLang</span> </div>
+                                                            </a>
+                                                        }
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                @{
+                                    if (Show_UserOnline)
+                                    {
+
+
+                                        <style>
+                                            #item_UserOline.dropdown-menu.dropdown-menu-end.dropdown-menu-arrow {
+                                            left: -100px !important;
+                                            }
+
+                                            #itemsTask.dropdown-menu.dropdown-menu-end.dropdown-menu-arrow {
+                                            left: -250px !important;
+                                            }
+                                        </style>
+
+
+                                        <div id="DropdownUsers_Header" class="dropdown header-notify">
+                                            <a id="DropdownUsers" class="nav-link icon" data-bs-toggle="dropdown">
+                                                <i class="fe fe-users"></i>
+                                                <span id="useronline" class="bg-dot" style="font-size: 8px; top:6px; right:9px; width:15px; height:15px;">0</span>
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow animated" id="item_UserOline"
+                                            style="max-height: 100px; min-width: 150px !important; overflow: auto!important; ">
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <style>
+                                            #itemsTask.dropdown-menu.dropdown-menu-end.dropdown-menu-arrow {
+                                            left: -250px !important;
+                                            }
+                                        </style>
+                                    }
+                                }
+                                <div class="dropdown header-notify" style="display:none;">
+                                    <a id="DropdownMailProgress" class="nav-link icon" data-bs-toggle="dropdown">
+                                        <i class="fe fe-send header-icon"></i>
+                                    </a>
+                                    <div id="MailProgress" class="dropdown-menu dropdown-menu-end dropdown-menu-arrow animated" style="left: -140px !important;"></div>
+                                </div>
+                                <div class="dropdown header-notify">
+                                    <a id="DropdownTask" class="nav-link icon" data-bs-toggle="dropdown">
+                                        <i class="feather feather-bell header-icon"></i>
+                                        <span id="bageTask" class="bg-dot-pale" style="font-size: 8px; top:6px; right:9px; width:15px; height:15px;">0</span>
+                                    </a>
+                                    <div id="itemsTask" class="dropdown-menu dropdown-menu-end dropdown-menu-arrow animated" style="left: -250px !important;">
+                                    </div>
+                                </div>
+                                <div class="dropdown profile-dropdown">
+                                    <a class="nav-link icon" data-bs-toggle="dropdown">
+                                        <i class="feather feather-user header-icon"></i>
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow animated">
+                                        <div class="p-3 text-center border-bottom">
+                                            <a href="javascript:void('')" class="text-center user pb-0 font-weight-bold">
+                                                @System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(Session.EMPLOYEE_NAME)
+                                            </a>
+                                            <p class="text-center user-semi-title">
+                                                @System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(Session.POSITION_NAME)
+                                            </p>
+                                        </div>
+                                        @if (chat_ai_feature_enabled)
+                                        {
+                                            <a class="dropdown-item d-flex" href="http://@hostname/chat-ai" target="_blank">
+                                                <i class="feather feather-message-square me-3 fs-16 my-auto"></i>
+                                                <div class="mt-1 cls-job">Chat-AI-Ftsvn</div>
+                                            </a>
+                                        }
+                                        @if (!IsCheckUserByDomain || TwoLoginDoMain != "0")
+                                        {
+                                            <a class="dropdown-item d-flex" href="/Portal/Password">
+                                                <i class="feather feather-edit-2 me-3 fs-16 my-auto"></i>
+                                                <div class="mt-1 cls-job" tkey="btn_ChangePass">Change Password</div>
+                                            </a>
+                                        }
+                                        <a class="dropdown-item d-flex" id='logout' @onclick="Logout">
+                                            <i class="feather feather-power me-3 fs-16 my-auto"></i>
+                                            <div class="mt-1 cls-job" tkey="btn_SignOut">Sign Out</div>
+                                        </a>
+
+                                    </div>
+                                </div>
+                                @{
+                                    if (!string.IsNullOrEmpty(Session.USER_GROUP_ID) && Session.USER_GROUP_ID == "ADMIN")
+                                    {
+                                        <div class="d-flex header-setting-icon">
+                                            <a class="nav-link icon demo-icon"> <i class="feather feather-settings fe-spin"></i> </a>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--/app header-->
+                <div id="page">
+                    @Body
+                </div>
+                <AxWindow Width="400" Height="300" @ref="ref_dialogF9">
+                    <AxWindowContent>
+                        <div id="pageSetting" style="padding:15px;">
+                            <h5 style="margin-bottom:5px;">Giá trị mặc định:</h5>
+                            <div class='row'>
+                                <div class='col-md-12 col-12 col-xs-12'>
+                                    <button id="btnExcuteUIDefault" class="btnExcuteUIJsBridge" data-event="" data-fn="InitDefaultValue" data-args=true style="width:100%;">Đặt lại giá trị mặc định</button>
+                                </div>
+                            </div><br />
+                            @if (_grids != null)
+                            {
+                                foreach (var g in _grids)
+                                {
+                                    if (g.id != "axGrid_Config")
+                                    {
+                                        <h5 style="margin-bottom:5px;">@g.id</h5>
+                                        <div class='row'>
+                                            <div class='col-md-3 col-12 col-xs-12'><button class="btnExcuteUIJsMain" data-dotnet="JsMain" data-gridname="@g.gridName" data-idfield="@g.idField" data-fntitem="@g.fullNameTItem" data-fn="SyncToolbarTaskboard" onclick="AppUI.registerGridFix(this)" style="width:100%;">Board</button></div>
+                                            <div class='col-md-3 col-12 col-xs-12'><button class="btnExcuteUIJsMain" data-dotnet="JsMain" data-gridname="@g.gridName" data-idfield="@g.idField" data-fntitem="@g.fullNameTItem" data-fn="SyncGridConfig" onclick="AppUI.registerGridFix(this)" style="width:100%;">Grid</button></div>
+                                            <div class='col-md-3 col-12 col-xs-12'><button class="btnExcuteUIJsMain" data-dotnet="JsMain" data-gridname="@g.gridName" data-idfield="@g.idField" data-fntitem="@g.fullNameTItem" data-fn="SyncToolbar" onclick="AppUI.registerGridFix(this)" style="width:100%;">Toolbar</button></div>
+                                            <div class='col-md-3 col-12 col-xs-12'><button class="btnExcuteUIJsMain" data-dotnet="JsMain" data-gridname="@g.gridName" data-idfield="@g.idField" data-fntitem="@g.fullNameTItem" data-fn="SyncToolbarEdit" onclick="AppUI.registerGridFix(this)" style="width:100%;">ToolPoup</button></div>
+                                        </div>
+                                        <br />
+                                    }
+                                }
+                            }
+                        </div>
+                    </AxWindowContent>
+                </AxWindow>
+                <AxWindow Width="800" Height="500" @ref="ref_dlGridConfig">
+                    <AxWindowContent>
+                        <div style="height:99.5%;">
+                            <AxGrid id="axGrid_Config" @ref="ref_Config" Stt="true" IsCheckbox="false" TItem="Sys_GridModel" LoadData="LoadConfig" PageSize="200" PageSizes="new int[] { 200, 500 }" Height="100%" GridName="SYS_GRID_WEB" GridSource=@GridSource editable="true" ManualColumns="@ManualColumns"
+                                    WidthAxGridWindow="800" HeightAxGridWindow="600" IdField="PR_KEY" IdAccessor="@(item => item.PR_KEY)" @bind-Value="row">
+                                <AxGridToolbar>
+                                    <AxGridToolBarTemplate Type="button" Action="Save" Visible="true" OnClick="onSaveConfig">
+                                        <i class="fa fa-save"></i><span tkey="btnSaveConfig">@tkey!["btnSaveConfig", "Cập nhật"]</span>
+                                    </AxGridToolBarTemplate>
+                                    <AxGridToolBarTemplate Type="button" Action="Sync" Visible="true" OnClick="onSyncConfig">
+                                        <i class="fa fa-recycle"></i><span tkey="btnSyncConfig">@tkey!["btnSyncConfig", "Xóa dòng thừa"]</span>
+                                    </AxGridToolBarTemplate>
+                                </AxGridToolbar>
+                            </AxGrid>
+                        </div>
+                    </AxWindowContent>
+                </AxWindow>
+            </div>
+        </div>
+    </div>
+</div>
+<Logout @ref="logoutComponent" OnLogout="HandleLogoutCallback" />
+
+

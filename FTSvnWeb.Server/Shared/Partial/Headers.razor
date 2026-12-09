@@ -1,0 +1,131 @@
+﻿@using System.Data;
+@* @using FTSvnNetCore.Bussiness.Main *@
+@using Main.Utilities
+@using FTSvnWeb.Server.Base
+@using FTSvnWeb.Server.Base.Scoped
+@using FTSvnWeb.Server.Base.Singleton
+@using Newtonsoft.Json
+@inject CustomAuthenticationStateProvider AuthProvider
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IServerManager serverManager
+@inject SessionService session
+@inject TextKeyService tkey
+@{
+    string editVersion = "20241129";
+    string kendoVersion = "libs/kendo/v2023.2.606";
+    string zalo_platform_site_verification = string.Empty;
+    // try { zalo_platform_site_verification = System.Configuration.ConfigurationManager.AppSettings["zalo-platform-site-verification"].ToString(); } catch (Exception) { }
+    string keylang = string.Empty;
+    string Lang = string.Empty;
+    string MenuId = string.Empty;
+
+}
+@{
+    if (!string.IsNullOrEmpty(zalo_platform_site_verification))
+    {
+        <meta name="zalo-platform-site-verification" content="@zalo_platform_site_verification" />
+    }
+}
+<meta charset="utf-8" />
+@* <title tkey="tit">@tkey["tit","title"]</title> *@
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+<meta name="theme-color" content="#ffffff" />
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="msapplication-starturl" content="/">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="" type="image/x-icon" class="logo-icon" />
+<link href="/libs/core/jquery-ui.min.css" rel="stylesheet" />
+<link href="/@kendoVersion/styles/default-nordic.css" rel="stylesheet" />
+<link href="/libs/bootstrap-5.0.2/css/bootstrap.min.css" rel="stylesheet" />
+<link href="/libs/dayone/dayone.css" rel="stylesheet" />
+<link href="/libs/icon/icons.css" rel="stylesheet" />
+<link href='/css/ftsvn.zero.css?v=@DateTime.Now.ToString("dd.MM.yyyy.HH")' rel="stylesheet" />
+@if (session != null && session.FTSVNCUSTOMER == "PLC")
+{
+    <style type="text/css">
+        .dark-menu .app-sidebar .side-menu .slide.is-expanded a.active.is-expanded {
+        background: transparent !important;
+        }
+
+        .dark-menu .app-sidebar .side-menu li.slide:not(.is-expanded) > .side-menu__item.active.is-expanded {
+        background: #36f !important;
+        }
+
+        .dark-menu .app-sidebar .side-menu .slide a.active {
+        background: #36f !important;
+        border-radius: 7px;
+        }
+    </style>
+}
+
+<!-- script jquery-->
+<script src="/libs/jquery/jquery-3.4.1.min.js"></script>
+@* <script src="/libs/jquery/jquery.signalR-2.4.1.min.js"></script> *@
+<script src="/libs/jquery/signalr.min.js"></script>
+<script src="/libs/jquery/jquery.unobtrusive-ajax.min.js"></script>
+<script src="/@kendoVersion/js/jszip.min.js"></script>
+<script src="/@kendoVersion/js/kendo.all.js?v=@editVersion"></script>
+<script src='/libs/base/kendo.web.ext.js?v=@DateTime.Now.ToString("dd.MM.yyyy.HH.mm")'></script>
+@{
+    if (session != null && session.lang == "VN")
+    {
+        <script src="/@kendoVersion/js/cultures/kendo.culture.vi-VN.min.js?v=@editVersion"></script>
+        <script src="/@kendoVersion/js/messages/kendo.messages.vi-VN.min.js?v=@editVersion"></script>
+    }
+    else if (session != null && session.lang == "CN")
+    {
+        <script src="/@kendoVersion/js/cultures/kendo.culture.zh-CN.min.js?v=@editVersion"></script>
+        <script src="/@kendoVersion/js/messages/kendo.messages.zh-CN.min.js?v=@editVersion"></script>
+    }
+    else if (session != null && session.lang == "JP")
+    {
+        <script src="/@kendoVersion/js/cultures/kendo.culture.ja-JP.min.js?v=@editVersion"></script>
+        <script src="/@kendoVersion/js/messages/kendo.messages.ja-JP.min.js?v=@editVersion"></script>
+    }
+    else
+    {
+        <script src="/@kendoVersion/js/cultures/kendo.culture.en-US.min.js?v=@editVersion"></script>
+        <script src="/@kendoVersion/js/messages/kendo.messages.en-US.min.js?v=@editVersion"></script>
+    }
+}
+@if (session == null)
+{
+    <p>Session không được khởi tạo.</p>
+}
+@code {
+    // Demonstrates how a parent component can supply parameters
+    // [Parameter]
+    // public SessionService? session { get; set; }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            session = AuthProvider._sessionService;
+            string SessionId = HttpContextAccessor.HttpContext?.Request.Cookies["SessionId"]!;
+            if (!string.IsNullOrEmpty(SessionId))
+            {
+                var entry = await serverManager.GetTokenValueAsync(SessionId);
+                if (!string.IsNullOrEmpty(entry.UserId))
+                {
+                    string dataCompress = await serverManager.GetUserDataAsync(entry.UserId);
+                    SessionData sessionData = JsonConvert.DeserializeObject<SessionData>(Functions.Decompress(dataCompress))!;
+                    // SessionData SessionStorage = await _jsRuntime.InvokeAsync<SessionData>("AppStorage.getSession", new SessionData(false));
+                    // if (string.IsNullOrEmpty(SessionStorage.USER_ID) || string.IsNullOrEmpty(SessionStorage.EMPLOYEE_ID))
+                    // {
+                    //     await _jsRuntime.InvokeVoidAsync("AppStorage.setSession", sessionData);
+                    // }
+                    // string language = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", "lang");
+                    // if (!string.IsNullOrEmpty(language))
+                    // {
+                    //     _sessionService.lang = language;
+                    // }
+                    // _sessionService.Set(sessionData);
+                }
+            }
+            var a = session;
+            StateHasChanged();
+        }
+    }
+}

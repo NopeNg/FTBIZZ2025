@@ -1,0 +1,113 @@
+﻿@page "/api-config"
+@layout LoginLayout
+@using Microsoft.JSInterop
+<style>
+    /* Khung bọc toàn màn hình để căn giữa */
+    .config-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        width: 100%;
+        background-color: #f8f9fa;
+        font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    /* Box màu trắng chứa Form */
+    .config-card {
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        max-width: 500px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Tiêu đề chính */
+    .config-title {
+        text-align: center;
+        margin-bottom: 25px;
+        font-weight: bold;
+        color: #333333;
+        font-size: 1.75rem;
+    }
+
+    /* Khung bọc từng ô nhập liệu */
+    .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    /* Nhãn chữ (Mã KH, URL...) */
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #444444;
+    }
+
+    /* Ô Input nhập liệu */
+    .form-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #cccccc;
+        border-radius: 4px;
+        font-size: 1rem;
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+    }
+
+        .form-input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+
+    /* Nút bấm xác nhận */
+    .btn-submit {
+        width: 100%;
+        background-color: #007bff;
+        color: #ffffff;
+        border: none;
+        padding: 12px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .btn-submit:hover {
+        background-color: #0056b3;
+    }
+</style>
+<div class="d-flex align-items-center justify-content-center vh-100 bg-light">
+    <div class="card p-4 shadow-sm" style="max-width: 500px; margin: auto; border-radius: 8px;">
+        <h3 class="text-center mb-4 font-weight-bold" style="color: #333;">Kết nối hệ thống API</h3>
+        @* 1. Ô NHẬP LINK URL (MỚI THÊM) *@
+        <div class="form-group mb-3">
+            <label class="form-label font-weight-bold" style="color: #444;">Link URL:</label>
+            <input type="text" class="form-control" placeholder="https://api.ftsvn.com..." @bind="apiUrl" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" />
+        </div>
+
+        @* 2. Ô nhập Mã khách hàng *@
+        <div class="form-group mb-3">
+            <label class="form-label font-weight-bold" style="color: #444;">Tài khoản:</label>
+            <input type="text" class="form-control" placeholder="Nhập mã KH..." @bind="client" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" />
+        </div>
+
+        @* 3. Ô nhập Secret Key *@
+        <div class="form-group mb-4">
+            <label class="form-label font-weight-bold" style="color: #444;">Mật khẩu:</label>
+            <input type="password" class="form-control" placeholder="Nhập secret key..." @bind="secret" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" />
+        </div>
+        <div class="form-group mb-4" style="color:red;">
+            <span>@error</span>
+        </div>
+        @* 4. Nút bấm *@
+        <button class="btn btn-primary w-100 font-weight-bold" @onclick="SaveConfigFile" style="background-color: #007bff; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer;">
+            Xác nhận cấu hình
+        </button>
+    </div>
+</div>
+

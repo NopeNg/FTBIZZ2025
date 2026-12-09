@@ -1,0 +1,50 @@
+﻿{
+  "short_name": "FTSvn HRM",
+  "name": "Phần mềm nhân sự tiền lương",
+  "icons": [
+    {
+      "src": "/Graphics/logo192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/Graphics/logo512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "scope": "/",
+  "theme_color": "#ffffff",
+  "shortcuts": [
+    {
+      "name": "How are you?",
+      "short_name": "Today",
+      "description": "It’s my pleasure to cooperate with you",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/Graphics/logo192.png",
+          "type": "image/png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/Graphics/screenshots_540x720.png",
+      "type": "image/png",
+      "sizes": "540x720",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "/Graphics/screenshots_720x540.png",
+      "type": "image/jpg",
+      "sizes": "720x540",
+      "form_factor": "wide"
+    }
+  ]
+}
